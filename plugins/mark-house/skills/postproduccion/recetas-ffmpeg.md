@@ -118,6 +118,10 @@ ffmpeg -i voz.wav -af "highpass=f=80,afftdn=nf=-25,acompressor=threshold=-18dB:r
 ```bash
 # Redes (H.264, inicio rápido)
 ffmpeg -i master.mp4 -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -ar 48000 entrega_redes.mp4
+# Peso predecible (dos pasadas): úsalo cuando hay grano o ruido animado — con CRF 17, 34 s de video con grano pesaron 163 MB
+ffmpeg -y -i master.mp4 -c:v libx264 -preset slow -b:v 12M -pix_fmt yuv420p -pass 1 -an -f mp4 /dev/null   # en Windows: NUL
+ffmpeg -y -i master.mp4 -c:v libx264 -preset slow -b:v 12M -pix_fmt yuv420p -pass 2 -c:a aac -b:a 256k -movflags +faststart redes_9x16.mp4
+# Estados de WhatsApp (máx. 60 s): mismo par de pasadas con -b:v 3400k y -b:a 160k → ~15 MB en 34 s
 # Video de fondo para web, sin audio, ligero
 ffmpeg -i master.mp4 -an -vf "scale=1280:-2,fps=30" -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -movflags +faststart hero.mp4
 ffmpeg -i master.mp4 -an -vf "scale=1280:-2,fps=30" -c:v libvpx-vp9 -crf 38 -b:v 0 hero.webm

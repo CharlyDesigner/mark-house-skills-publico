@@ -2,6 +2,19 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.14.0] — 2026-11-21
+Lecciones de un video de presentación vertical de 34 s (voz y música de Studio Mark IA, animación 100% con código):
+- **motion-graphics-canvas** (skill nueva) — videos verticales con Canvas 2D + Chrome headless + ffmpeg, sincronizados por compases con música real:
+  - `scripts/preparar_audio.py`: `analizar` (tempo, rejilla, graves por tiempo para hallar downbeat y drop, energía para el golpe final) y `armar proyecto.json` (extiende la música por compases con crossfade de 12 ms, coloca voces por segundo o anclando una palabra a un compás, tiempos de cada palabra de una voz TTS sin transcribir, ducking −7 dB, impactos/whooshes/blips sintetizados, 0.1 s de silencio antes del clímax, `data.js` con rms, graves, voz y espectro por cuadro).
+  - `scripts/render.py`: render determinista en paralelo (1020 cuadros 1080×1920 en ~75 s con 2 workers) y reporte de errores de la página.
+  - `scripts/exportar.py`: dos pasadas por destino (máster 12 Mbps, estados de WhatsApp 3.4 Mbps ≈ 15 MB), audio a −14 LUFS / −1.5 dBTP.
+  - `scripts/plantilla.html`: motor con fondo reactivo, partículas que forman texto, título con barrido de color, sección con tarjetas por tiempo, final con partículas al nombre, subtítulos con palabra activa, cámara con punch, motion blur de 10 muestras, glitch, grano, viñeta y HUD. Probado de punta a punta.
+  - `motor.md`: orden de dibujo, piezas reutilizables y la tabla de escenas por compás que funcionó.
+  - Trampas: CRF con grano infla el peso; `librosa.effects.split` no ve las pausas de TTS (usar −38 dBFS absoluto + anclar a la puntuación); Suno no siempre respeta el BPM pedido.
+- **studio-mark-ia** (skill nueva) — uso del conector MCP: flujo, voces de catálogo con `estilo` libre (Puck para voz masculina joven), costos medidos (0.11–0.18 créditos por frase), Suno con 2 variantes de ~30 s, límite de "varias generaciones seguidas", URLs firmadas que caducan en ~24 h.
+- **postproduccion** — receta de exporte en dos pasadas con peso predecible (redes y estados de WhatsApp).
+- **animacion-con-codigo** — la tabla de herramientas enlaza `motion-graphics-canvas`.
+
 ## [mark-house-tema 1.0.1] — 2026-11-15
 **mark-house-tema** — el vidrio sobre los fondos animados baja de 42 % a 25 % de opacidad para que se vean más.
 

@@ -1,6 +1,6 @@
 # Mark House Skills
 
-**Un estudio completo de software y creación digital dentro de Claude Code.** Son 42 skills en español que le enseñan a Claude a trabajar como un equipo profesional: dirección creativa y técnica, guion, arte, personajes, cámara, 3D, animación, IA generativa, postproducción, diseño de juegos, marca e ingeniería con planeación, TDD, depuración, QA y seguridad.
+**Un estudio completo de software y creación digital dentro de Claude Code.** Son 44 skills en español que le enseñan a Claude a trabajar como un equipo profesional: dirección creativa y técnica, guion, arte, personajes, cámara, 3D, animación, IA generativa, postproducción, diseño de juegos, marca e ingeniería con planeación, TDD, depuración, QA y seguridad.
 
 Los scripts incluidos están probados: Blender 5.2 headless (render, turntable, inspección y exportación), 32 recetas de ffmpeg, capturas de escenas web con Playwright y un hook de seguridad con 29/29 casos correctos. Este repo **aprende**: cuando una sesión descubre algo reutilizable, la skill `actualizar-mis-skills` lo integra aquí, y llega a todas tus máquinas con la siguiente actualización.
 
@@ -79,10 +79,12 @@ Ambos llevan una bitácora de decisiones y costos. Cada skill funciona sola con 
 | `editor-reels-remotion` | Reels con EDL en JSON, aprobación de texto, validación, -14 LUFS, QA y estilos aprendidos (base: Video Editor Architect) |
 | `motion-graphics-remotion` | Motion graphics con puertas: intake, marca, storyboard aprobado, stills, tonos y zonas seguras (base: Motion Architect) |
 | `kit-video-producto` | Videos de producto 3D para redes con Remotion + R3F + tomas de Blender Cycles encimadas: un JSON por video, voz por frase, música en compases, ducking, −15 LUFS, subtítulos tipo reel, retícula de marca y cortes por formato |
+| `motion-graphics-canvas` | Videos verticales 100% con código en Canvas: rejilla de compases medida de la música real, extensión por compases, voz por frase con tiempos de palabra sin transcribir, ducking, SFX sintetizados, plantilla del motor (partículas, blur, glitch, grano, subtítulos) y exportes para Shorts/Reels y estados de WhatsApp |
+| `studio-mark-ia` | Voz, música, imagen y video con Studio Mark IA por MCP: flujo, voces de catálogo con estilo, Suno, costos medidos, límites y descargas |
 | `produccion-3d` | Pipeline de Blender por código, con scripts de render, turntable, inspección y exportación |
 | `animacion-con-codigo` | Remotion, GSAP, Lottie, Manim y los 12 principios de la animación |
 | `escenas-3d-web` | Three.js / R3F con presupuesto móvil, más script de captura y FPS |
-| `postproduccion` | Montaje, color, sonido, subtítulos y exportes por plataforma (32 recetas de ffmpeg) |
+| `postproduccion` | Montaje, color, sonido, subtítulos y exportes por plataforma (33 recetas de ffmpeg) |
 | `revision-visual` | Crítica de imágenes, renders, videos y webs, más hoja de contacto para ver un video completo |
 | `mesa-de-edicion` | Mesa de edición visual local: línea de tiempo con miniaturas, onda, reproductor y problemas automáticos (audio encimado, huecos, subtítulos), con API para el agente |
 | `edicion-filmcraft` | Edita proyectos de FilmCraft en vivo desde Claude Code: montaje, transcripción, subtítulos karaoke, motion graphics nativos, intro y cierre de marca, transiciones, color y versión vertical con cámara que sigue a quien habla |
