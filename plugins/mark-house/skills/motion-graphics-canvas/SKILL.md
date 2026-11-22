@@ -30,7 +30,7 @@ Genera voz (una frase por archivo) y música con la herramienta disponible (con 
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/preparar_audio.py analizar musica.mp3
 ```
-Lee tempo, beat y la energía de graves por tiempo: el **downbeat** es el tiempo donde los graves suben de golpe (entrada del kick o primer golpe). La energía cada 0.25 s muestra el **golpe final** (acorde largo al final). No confíes en que la música dure lo que pediste: Suno entrega ~30 s.
+Lee tempo, beat y la energía de graves por tiempo: el **downbeat** es el tiempo donde los graves suben de golpe (entrada del kick o primer golpe). La energía cada 0.25 s muestra el **golpe final** (acorde largo al final). No confíes en la duración ni en el BPM pedidos: Suno ha entregado pistas de ~30 s y de ~90 s, a 120, 123, 126 y 161 BPM pidiendo 120. Si el tracker da saltos de fase en pistas largas, verifica la rejilla con los ataques del bombo (graves < 120 Hz) al inicio y al final.
 
 ## 3. proyecto.json
 ```json
@@ -38,6 +38,7 @@ Lee tempo, beat y la energía de graves por tiempo: el **downbeat** es el tiempo
   "fps": 30, "musica": "audio/musica.mp3",
   "beat": 0.49925, "downbeat": 4.04, "compas_del_downbeat": 2, "compases_total": 17,
   "extender": [{"desde": 20.03, "hasta": 24.02}],
+  "quitar": [],
   "voces": [
     {"archivo": "audio/v1.wav", "inicio": 0.35, "texto": "¿Qué hago? Convierto ideas… en cosas reales."},
     {"archivo": "audio/v7.wav", "golpe_compas": 16, "golpe_seg": 3.717, "texto": "Diseño, código e IA. Soy Carlos."}
@@ -51,6 +52,7 @@ Lee tempo, beat y la energía de graves por tiempo: el **downbeat** es el tiempo
 |---|---|
 | `downbeat` + `compas_del_downbeat` | Fija la rejilla: compás n empieza en `downbeat + (n − compas_del_downbeat) · 4 · beat`. |
 | `compases_total` | Duración del video en compases (de aquí salen segundos y cuadros). |
+| `quitar` | Borra `orig[desde:hasta]` (crossfade 12 ms). Úsalo para saltar del inicio de una canción larga a su final y que el golpe final caiga donde quieres. Corta en compases de la rejilla medida. |
 | `extender` | Repite `orig[desde:hasta]` justo en `hasta` (crossfade 12 ms). Corta en tiempos con kick, en múltiplos de compás. Úsalo para mover el golpe final a donde cae la frase de cierre. |
 | `voces[].inicio` | Segundo donde empieza el archivo. |
 | `voces[].golpe_compas` + `golpe_seg` | Alternativa: la palabra que empieza en `golpe_seg` del archivo cae exacto en ese compás (mide `golpe_seg` con `silencedetect`). |
@@ -101,4 +103,6 @@ Audio normalizado a −14 LUFS / −1.5 dBTP. Verifica con `ffmpeg -i MiVideo_9x
 - **Parámetro por defecto olvidado en JS** (`lh` sin default → `0*undefined = NaN`) deja el muestreo de texto vacío y truena `resample`: los errores de la página salen al final de `render.py`.
 - **Escena que arranca después del golpe**: en el compás del golpe ya debe haber algo grande en pantalla en ≤ 0.1 s (barras, flash, partículas), aunque el texto entre después.
 - **La música generada no siempre respeta el BPM pedido**: de dos variantes de Suno, una salió a 120 BPM y la otra a ~161; elige la que se pueda medir con una rejilla estable.
-- Render medido: 1020 cuadros 1080×1920 en ~75 s con 2 workers (JPEG 0.96).
+- Render medido: 1020 cuadros 1080×1920 en ~75 s con 2 workers (JPEG 0.96); en pixel art, 987 cuadros en ~27 s.
+- `exportar.py` puede imprimir `slice=P but 2pass stats say B` de x264: es un aviso, el archivo sale bien (peso y LUFS verificados).
+- Para estética retro usa `pixel-art-animado` (misma rejilla y scripts, otra plantilla).

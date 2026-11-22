@@ -29,10 +29,10 @@ def main(a):
     for sufijo, vb, ab in DESTINOS:
         log = os.path.join(tmp, 'pass_' + sufijo)
         base = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-framerate', str(a.fps), '-i', frames]
-        venc = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', vb, '-pix_fmt', 'yuv420p', '-passlogfile', log]
+        venc = ['-c:v', 'libx264', '-preset', 'slow', '-b:v', vb, '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-passlogfile', log]  # mismas opciones en las dos pasadas
         run(base + venc + ['-pass', '1', '-an', '-f', 'mp4', nulo])
         out = f'{a.nombre}_{sufijo}.mp4'
-        run(base + ['-i', audio] + venc + ['-pass', '2', '-profile:v', 'high', '-c:a', 'aac', '-b:a', ab,
+        run(base + ['-i', audio] + venc + ['-pass', '2', '-c:a', 'aac', '-b:a', ab,
                                            '-movflags', '+faststart', '-shortest', out])
         mb = os.path.getsize(out) / 1e6
         print(f'{out}: {mb:.1f} MB')

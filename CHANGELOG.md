@@ -2,6 +2,13 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.15.0] — 2026-11-22
+Lecciones del video "Construyendo a Mark · Cap. 1" (33 s, pixel art, dos voces de Studio Mark IA):
+- **pixel-art-animado** (skill nueva) — `scripts/plantilla-pixel.html` probada de punta a punta: lienzo 270×480 escalado ×4 sin suavizado, fondos con dithering Bayer precalculados, íconos y sprites como texto, Bresenham con guiones animados, personaje robot con pantalla (ojos, boca que sigue la voz real, cara a color, cámara), diálogo RPG con texto a máquina sincronizado a las palabras, tarjeta de personaje, menú de misiones, final con ondas y confeti, transición de bloques, sacudida, scanlines, subtítulos pixel. Trampa: Press Start 2P no trae acentos ni ¿¡ → cambio automático a Pixelify Sans.
+- **motion-graphics-canvas** — `preparar_audio.py` acepta `quitar` (borrar un tramo para saltar al final de una canción larga); notas de Suno (30 o 90 s, BPM distinto al pedido, verificar rejilla con los ataques del bombo); aviso inocuo de x264 en dos pasadas; `exportar.py` usa el mismo perfil en ambas pasadas.
+- **studio-mark-ia** — Achird como voz de personaje junto a Puck; Suno puede entregar 90 s; fallas pasajeras (Bad Gateway en la espera, "no está bien configurada" en una voz) y cómo reintentar una sola vez.
+- **animacion-con-codigo** — enlaza `pixel-art-animado`.
+
 ## [1.14.0] — 2026-11-21
 Lecciones de un video de presentación vertical de 34 s (voz y música de Studio Mark IA, animación 100% con código):
 - **motion-graphics-canvas** (skill nueva) — videos verticales con Canvas 2D + Chrome headless + ffmpeg, sincronizados por compases con música real:

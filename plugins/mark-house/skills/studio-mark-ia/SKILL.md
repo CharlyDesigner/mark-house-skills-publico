@@ -23,7 +23,7 @@ Estudio web de generación con IA (imagen, video, audio, 3D) con conector MCP. C
 | `gemini-3-8-flash-lite-tts` | Mismas voces, más barato. |
 | `gemini-3-1-flash-tts` / `gemini-2-5-pro-tts` | 30 voces clásicas con `tono` y `velocidad` de lista. |
 
-- `listar_voces` (gratis) da las voces por uso: locución comercial, narrador, profesional, podcast, maestro, asistente, etc. **Puck** funcionó como voz masculina joven y segura para un video de presentación.
+- `listar_voces` (gratis) da las voces por uso: locución comercial, narrador, profesional, podcast, maestro, asistente, etc. **Puck** funcionó como voz masculina joven y segura para el narrador; **Achird** con estilo "asistente de IA amigable y alegre, voz masculina joven, brillante y un poco más aguda, con un toque digital" funcionó como voz de un personaje (contrasta bien con Puck en diálogos).
 - Solo voces de catálogo: el estudio no clona voces de personas.
 - **Una frase por llamada** para poder colocar cada una en su compás. Pon puntuación donde quieres pausas (la voz las respeta y los subtítulos se anclan a ellas).
 - `estilo` que funcionó: `"Hombre joven mexicano, voz segura y cálida con energía de creador de contenido; <intención de la frase>, ritmo ágil y claro."` Repite la primera parte en todas las frases para que suenen a la misma persona; cambia solo la intención.
@@ -32,13 +32,14 @@ Estudio web de generación con IA (imagen, video, audio, 3D) con conector MCP. C
 
 ## Música (Suno)
 - `crear_musica` con `modelo: "suno"` y una descripción: `Instrumental, sin voz ni letra`, género, **BPM exacto**, compás 4/4, estructura (intro corta con riser, drop, final con golpe y cola), sensación y "espacio en los medios para voz en off".
-- Devuelve **2 variantes MP3 de ~30 s** en 30–60 s. El costo no viene en la respuesta (`creditsConsumed: null`): revísalo en el panel.
-- No siempre respeta el BPM: de dos variantes, una salió a 120 BPM y otra a ~161. Mide ambas con `motion-graphics-canvas` (`preparar_audio.py analizar`) y quédate con la de rejilla estable.
-- Si necesitas más duración, extiende por compases (repite un tramo de 2–4 compases con kick) en vez de pedir otra canción.
+- Devuelve **2 variantes MP3** (han salido de ~30 s y de ~90 s) en 30–60 s. El costo no viene en la respuesta (`creditsConsumed: null`): revísalo en el panel.
+- No siempre respeta el BPM: pidiendo 120 han salido 120, 123, 126 y ~161. Mide ambas con `motion-graphics-canvas` (`preparar_audio.py analizar`) y quédate con la de rejilla estable.
+- Si necesitas más duración, extiende por compases (repite un tramo de 2–4 compases con kick); si sobra, quita el tramo intermedio y salta al final de la canción (`quitar` en `preparar_audio.py`). No pidas otra canción.
 
 ## Límites y errores
 - Más de ~6 creaciones seguidas devuelve "Enviaste varias generaciones seguidas. Espera unos segundos": manda las siguientes después de unos segundos (sin bucles). Máx. 8 en proceso y 60 llamadas por minuto.
 - No sube archivos que solo existen en el chat. Para referencias usa `listar_activos` o `crear_activo_desde_url` con una URL https pública.
+- Fallas pasajeras: `esperar_generacion` puede responder "Bad Gateway" (vuelve a llamarla, no repitas la creación) y una voz puede fallar con "La generación no está bien configurada en el servidor": un reintento único funcionó. Si falla dos veces, avisa al usuario.
 - Avatar que habla cobra 3–27 créditos por segundo de audio: di el costo antes.
 
 ## Encadenar con video por código

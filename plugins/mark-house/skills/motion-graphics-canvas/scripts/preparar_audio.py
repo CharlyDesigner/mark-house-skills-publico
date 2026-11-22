@@ -64,6 +64,11 @@ def armar(ruta_cfg):
     # música + extensión por compases: inserta orig[desde:hasta] justo en 'hasta'
     m = cargar(str(base / cfg['musica']), SR)
     xf = int(0.012 * SR)
+    # quitar: borra orig[desde:hasta] (p. ej. saltar del inicio al final de una canción larga)
+    for q in sorted(cfg.get('quitar', []), key=lambda e: -e['desde']):
+        a, b = s(q['desde']), s(q['hasta'])
+        f = np.linspace(0, np.pi / 2, xf)
+        m = np.concatenate([m[:a - xf], m[a - xf:a] * np.cos(f) + m[b:b + xf] * np.sin(f), m[b + xf:]])
     for ext in sorted(cfg.get('extender', []), key=lambda e: -e['hasta']):
         a, b = s(ext['desde']), s(ext['hasta'])
         parts = [m[:b], m[a:b], m[b:]]
