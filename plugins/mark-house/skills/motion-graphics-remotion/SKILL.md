@@ -10,13 +10,30 @@ Complementa a `animacion-con-codigo` (principios y herramientas): aquí va el **
 
 ## Flujo (no te saltes las puertas)
 1. **Intake en un solo mensaje.** Pregunta todo junto: objetivo y público, formato(s) y duración, tono, material (videos, imágenes, logo, URL), marca (colores, fuentes, voz), música/voz, dónde se publica, qué NO debe aparecer. Lo no respondido se asume y se anota.
-2. **Referencias.** Analiza lo que den: de un video saca fotogramas (`ffmpeg`, ~1/s) y describe ritmo, tipografía, easing, color y composición; de una URL, captura de pantalla y extracción de paleta/tipografía. Resume en "qué tomamos / qué no".
+2. **Referencias.** Analiza lo que den: de un video saca fotogramas (`ffmpeg`, ~1/s) y describe ritmo, tipografía, easing, color y composición; de una URL, `node ${CLAUDE_SKILL_DIR}/scripts/capturar_sitio.mjs <url> <carpeta>` (celular y escritorio, una captura por pantalla, pasa avisos de edad/cookies y reporta las fuentes) y arma hoja de contactos para verla. Resume en "qué tomamos / qué no".
 3. **Marca.** Escribe `brand.json` (colores con roles, tipografías, logo, voz, movimiento: curvas y duraciones). Sin marca definida, propón una mínima y confírmala.
 4. **Storyboard aprobado.** Escena por escena: segundo de inicio y fin, qué se ve, qué se mueve, texto exacto, audio. **La persona lo aprueba antes de construir.**
 5. **Construye** con componentes reutilizables en un proyecto Remotion: fondo, zona segura, título cinético, revelado de logo, contador, pila de tarjetas, subtítulo, paneo de imagen; una librería de movimiento común (easings y springs) para que todo comparta ritmo.
-6. **Revisa por stills** (`npx remotion still` en cuadros clave de cada escena) antes de renderizar: texto cortado, contraste, zona segura, alineación.
+6. **Revisa por stills** (`npx remotion still` en cuadros clave de cada escena) antes de renderizar: texto cortado, contraste, zona segura, alineación. Pégalos en una hoja de contactos con las líneas de zona segura dibujadas; revisa también cuadros de transición (dos textos que se cruzan).
 7. **Preview** en Remotion Studio (`npx remotion studio`) y ajustes.
 8. **Render** por formato y entrega; si hay varios formatos, no reutilices el layout: re-compón cada uno.
+9. **Verifica el MP4** antes de entregarlo: `python3 ${CLAUDE_SKILL_DIR}/scripts/detectar_parpadeo.py video.mp4` (sale con código 1 si hay cuadros corruptos) y saca 6–8 cuadros del video final, no del proyecto.
+
+## Render en servidor sin GPU (probado, Remotion 4 + Chrome del sistema)
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| Cuadros alternos con mosaico (texto repetido en cuadrícula) o negros | Con `concurrency` ≥ 2 una pestaña de swiftshader se corrompe; reintentar con `--gl=swangle` o `angle` no lo quita | `Config.setConcurrency(1)`. Tarda más (32 s de 1080×1920 ≈ 3.7 min) pero sale limpio. |
+| Una imagen sale negra | Se muestra con más de ~8000 px de alto (límite de textura) | Tiras de scroll < 8000 px mostrados; `scripts/tira_scroll.py` avisa. |
+| Secciones de un sitio en negro en la captura | `fullPage` pierde las secciones con efecto de scroll (pinned/sticky) | Captura por pantalla (`capturar_sitio.mjs`) y une con `tira_scroll.py`. |
+| `Package path ./800.css is exported… but no valid target` al importar `@fontsource` | Exports del paquete vs. el bundler de Remotion | Copia los `.woff2` a `public/fonts/` y cárgalos con `FontFace` + `delayRender` (receta en `recetas.md`). |
+| Remotion intenta descargar su navegador | Sin salida a esa red | `Config.setBrowserExecutable('/usr/bin/google-chrome')`. |
+
+## Voz y música ya generadas
+- Una sola llamada de TTS con todo el guion (frases separadas por línea en blanco) y luego córtala con `silencedetect` (`-38dB`, `d=0.3` para frases; `d=0.12` para tiempos de subtítulo). Coloca cada frase en su escena con `<Sequence from>` + `<Audio startFrom endAt>`: así cada escena respira aunque la voz venga de corrido.
+- Música: mide la energía por segundo, encuentra el salto (drop) y haz que caiga en un corte de escena (`startFrom = salto − segundo del corte`). Baja la música durante la voz (≈0.2 contra 0.42 en los huecos) y desvanece el último 1.5 s.
+- Si el texto ya está en pantalla (gancho, cierre), no pongas subtítulo encima: duplicarlo ensucia.
+
+Recetas de código (fuentes, `remotion.config.ts`, mockups de celular/laptop, cortinilla) en [recetas.md](recetas.md).
 
 ## Formatos y zonas seguras
 16:9 · 9:16 · 1:1 · 4:5, a **30 fps**. En **9:16** deja libre ~14 % arriba, ~20 % abajo y ~120 px a la derecha (interfaz de la red).

@@ -2,6 +2,11 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.16.0] — 2026-12-04
+Lecciones de un anuncio 9:16 de 32 s hecho con Remotion a partir de un sitio web (capturas reales en celular y laptop, voz y música de Studio Mark IA):
+- **motion-graphics-remotion** — scripts nuevos y probados: `capturar_sitio.mjs` (celular y escritorio, una captura por pantalla, pasa avisos de edad/cookies, reporta fuentes), `tira_scroll.py` (une capturas en tiras para el scroll de los mockups y avisa sobre 8000 px) y `detectar_parpadeo.py` (encuentra cuadros corruptos A-B-A en el MP4; código 1 si hay). Paso 9 nuevo: verificar el MP4 antes de entregar. Tabla de trampas del render sin GPU: concurrencia ≥ 2 con swiftshader corrompe cuadros alternos (mosaico) → `setConcurrency(1)`; imágenes de > ~8000 px salen negras; `fullPage` pierde secciones con scroll; `@fontsource` CSS falla en el bundler → woff2 + `FontFace`. Voz de corrido cortada por frases con `silencedetect` y música con el drop en un corte. `recetas.md` con config, fuentes, movimiento, mockups, cortinilla y grano.
+- **studio-mark-ia** — Zeno falló (3.8 Flash: 7/7 sin cobro; 3.8 Flash Lite: WAV vacío de 0.08 s que sí cobró): verificar la duración con `ffprobe`; respaldo Charon en `gemini-3-1-flash-tts` con tono anuncio y su costo; guion completo en una llamada como alternativa; duraciones de Suno de hasta 132 s.
+
 ## [1.15.0] — 2026-11-22
 Lecciones del video "Construyendo a Mark · Cap. 1" (33 s, pixel art, dos voces de Studio Mark IA):
 - **pixel-art-animado** (skill nueva) — `scripts/plantilla-pixel.html` probada de punta a punta: lienzo 270×480 escalado ×4 sin suavizado, fondos con dithering Bayer precalculados, íconos y sprites como texto, Bresenham con guiones animados, personaje robot con pantalla (ojos, boca que sigue la voz real, cara a color, cámara), diálogo RPG con texto a máquina sincronizado a las palabras, tarjeta de personaje, menú de misiones, final con ondas y confeti, transición de bloques, sacudida, scanlines, subtítulos pixel. Trampa: Press Start 2P no trae acentos ni ¿¡ → cambio automático a Pixelify Sans.
