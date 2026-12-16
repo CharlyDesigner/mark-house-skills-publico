@@ -7,18 +7,18 @@ El centro de cada fondo queda atenuado para que el texto se lea bien.
 ## Instalar
 
 En la app de escritorio: **+** junto a la caja de mensajes → **Plugins** → **Add marketplace** con
-`CharlyDesigner/mark-house-skills` → **Add plugin** → `mark-house-tema`.
+`CharlyDesigner/mark-house-skills-publico` → **Add plugin** → `mark-house-tema`.
 
 En una terminal con Claude Code:
 
 ```
-/plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills
+/plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills-publico
 ```
 
 Desde la consola:
 
 ```bash
-claude plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills
+claude plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills-publico
 ```
 
 Si ya tienes agregado el marketplace `mark-house-skills`, basta con `/plugin install mark-house-tema@mark-house-skills`.

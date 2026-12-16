@@ -7,7 +7,7 @@ Pregunta solo si no está claro: ¿como **plugin** (recomendado: se actualiza so
 
 **Plugin** — dile al usuario que escriba en Claude Code (son comandos de la interfaz, tú no los puedes ejecutar):
 ```
-/plugin marketplace add CharlyDesigner/mark-house-skills
+/plugin marketplace add CharlyDesigner/mark-house-skills-publico
 /plugin install mark-house@mark-house-skills
 ```
 Luego, en `/plugin` → Marketplaces → mark-house-skills → "Enable auto-update". Las skills quedan como `/mark-house:<nombre>`.

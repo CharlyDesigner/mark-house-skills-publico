@@ -9,7 +9,7 @@ argument-hint: "[lo que se aprendió, o vacío para revisar la sesión]"
 El repo **mark-house-skills** es la fuente de verdad de estas skills. Lo aprendido no se guarda en la conversación: se guarda en el repo, y llega a todas las máquinas con la siguiente actualización del plugin.
 
 ## 1. Ubica el clon local
-En este orden: la variable `MARK_HOUSE_SKILLS_DIR`; `~/mark-house-skills`; `~/proyectos/mark-house-skills`; o pregunta al usuario. Si no hay clon, ofrece clonarlo (`git clone https://github.com/CharlyDesigner/mark-house-skills.git ~/mark-house-skills`). Antes de editar: `git pull` y `git status` limpio. Lee el `CLAUDE.md` del repo: sus reglas mandan.
+En este orden: la variable `MARK_HOUSE_SKILLS_DIR`; `~/mark-house-skills`; `~/proyectos/mark-house-skills`; o pregunta al usuario. Si no hay clon, ofrece clonarlo (`git clone https://github.com/CharlyDesigner/mark-house-skills-publico.git ~/mark-house-skills`). Antes de editar: `git pull` y `git status` limpio. Lee el `CLAUDE.md` del repo: sus reglas mandan.
 
 ## 2. Destila la lección
 Escribe en 2–4 líneas: qué pasó, qué funcionó (o qué falló y por qué), y la **regla general** que se desprende. Solo cuenta lo **reutilizable**: un dato de un cliente o un proyecto concreto no va en una skill (va en el `CLAUDE.md` de ese proyecto). Nunca metas secretos, llaves, contraseñas, datos de clientes ni rutas personales.

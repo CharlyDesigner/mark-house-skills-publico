@@ -11,19 +11,19 @@ Los scripts incluidos están probados: Blender 5.2 headless (render, turntable, 
 ### Opción A — Pídeselo a Claude Code (la más fácil)
 Abre Claude Code en cualquier carpeta y pega:
 
-> Clona https://github.com/CharlyDesigner/mark-house-skills en ~/mark-house-skills, lee su CLAUDE.md y sigue la sección "Si te piden instala todo lo del repo". Al terminar, dime qué dependencias me faltan.
+> Clona https://github.com/CharlyDesigner/mark-house-skills-publico en ~/mark-house-skills, lee su CLAUDE.md y sigue la sección "Si te piden instala todo lo del repo". Al terminar, dime qué dependencias me faltan.
 
 ### Tema para la app de Claude (`mark-house-tema`)
-Plugin aparte: no son skills, cambia cómo se ve la app de escritorio y la móvil (colores y fondos animados). En la app: **+** junto a la caja de mensajes → **Plugins** → **Add marketplace** `CharlyDesigner/mark-house-skills` → **Add plugin** → `mark-house-tema`. En una terminal:
+Plugin aparte: no son skills, cambia cómo se ve la app de escritorio y la móvil (colores y fondos animados). En la app: **+** junto a la caja de mensajes → **Plugins** → **Add marketplace** `CharlyDesigner/mark-house-skills-publico` → **Add plugin** → `mark-house-tema`. En una terminal:
 ```
-/plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills
+/plugin install mark-house-tema --marketplace CharlyDesigner/mark-house-skills-publico
 ```
 Luego `/tema` muestra los 8 temas (`/temacodigo`, `/temapixeles`, `/temagalaxia`, `/temageometria`, `/temamarkhouse`, `/temaoceano`, `/temaatardecer`, `/temalima`). Detalle en [`plugins/mark-house-tema/README.md`](plugins/mark-house-tema/README.md).
 
 ### Opción B — Como plugin (recomendada: se actualiza sola)
 Dentro de Claude Code:
 ```
-/plugin marketplace add CharlyDesigner/mark-house-skills
+/plugin marketplace add CharlyDesigner/mark-house-skills-publico
 /plugin install mark-house@mark-house-skills
 ```
 Después, en `/plugin` → **Marketplaces** → `mark-house-skills` → **Enable auto-update**. Las skills quedan como `/mark-house:director-creativo`, `/mark-house:produccion-3d`, etc.
@@ -32,7 +32,7 @@ Si el repo es **privado**, la máquina necesita credenciales de git sin contrase
 
 ### Opción C — Por copia (nombres cortos, sin prefijo)
 ```bash
-git clone https://github.com/CharlyDesigner/mark-house-skills.git ~/mark-house-skills
+git clone https://github.com/CharlyDesigner/mark-house-skills-publico.git ~/mark-house-skills
 bash ~/mark-house-skills/scripts/instalar.sh                                         # macOS / Linux / Git Bash
 powershell -ExecutionPolicy Bypass -File ~/mark-house-skills/scripts/instalar.ps1    # Windows
 ```
@@ -134,7 +134,7 @@ Primer paso recomendado en cada repo de código: `/guardarrailes-claude-code pro
 Para que Claude Code lo recuerde en **cualquier** proyecto, agrega esto a tu `~/.claude/CLAUDE.md` (memoria global de Claude Code):
 ```markdown
 ## Mis skills
-Mis skills viven en el repo CharlyDesigner/mark-house-skills (clon local: ~/mark-house-skills).
+Mis skills viven en el repo CharlyDesigner/mark-house-skills-publico (clon local: ~/mark-house-skills).
 Cuando en una sesión descubras algo reutilizable (una receta que funcionó, un error que se repite,
 un mejor prompt), propón guardarlo con la skill actualizar-mis-skills. Nunca guardes datos de clientes ni secretos.
 ```
