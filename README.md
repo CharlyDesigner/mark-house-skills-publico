@@ -1,6 +1,6 @@
 # Mark House Skills
 
-**Un estudio completo de software y creación digital dentro de Claude Code.** Son 45 skills en español que le enseñan a Claude a trabajar como un equipo profesional: dirección creativa y técnica, guion, arte, personajes, cámara, 3D, animación, IA generativa, postproducción, diseño de juegos, marca e ingeniería con planeación, TDD, depuración, QA y seguridad.
+**Un estudio completo de software y creación digital dentro de Claude Code.** Son 56 skills en español que le enseñan a Claude a trabajar como un equipo profesional: dirección creativa y técnica, guion, arte, personajes, cámara, 3D, animación, IA generativa, postproducción, diseño de juegos, marca e ingeniería con planeación, TDD, depuración, QA y seguridad.
 
 Los scripts incluidos están probados: Blender 5.2 headless (render, turntable, inspección y exportación), 32 recetas de ffmpeg, capturas de escenas web con Playwright y un hook de seguridad con 29/29 casos correctos. Este repo **aprende**: cuando una sesión descubre algo reutilizable, la skill `actualizar-mis-skills` lo integra aquí, y llega a todas tus máquinas con la siguiente actualización.
 
@@ -91,6 +91,12 @@ Ambos llevan una bitácora de decisiones y costos. Cada skill funciona sola con 
 | `edicion-filmcraft` | Edita proyectos de FilmCraft en vivo desde Claude Code: montaje, transcripción, subtítulos karaoke, motion graphics nativos, intro y cierre de marca, transiciones, color y versión vertical con cámara que sigue a quien habla |
 | `diseno-de-juego` | Pilares, bucles, mecánicas, niveles, game feel, GDD y vertical slice |
 | `identidad-visual` | Estrategia, logo en SVG, paleta y tipografía, tokens, manual de marca |
+| `posts-desde-fotos` | Fotos reales a posts y carruseles 4:5: encuadres distintos por slide, degradado, titulares, logo del evento y tira de redes, con script editable |
+| `logos-redes-svg` | Logos oficiales de redes en SVG (color, blanco y negro) sin dibujarlos a mano |
+| `pdf-para-imprimir` | Catálogos, agendas, carteles y documentos en PDF exacto: aviso de desborde, doble cara que coincide y 2 por hoja para cortar |
+| `estudio-material-webgpu` | Objetos blandos que se agarran y estiran en el navegador: WebGPU, cuerpo blando XPBD, refracción y absorción |
+| `overlays-para-stream` | Overlays de OBS con núcleo único, temas que cambian con un clic, alertas y stingers |
+| `planos-dxf` | Planos en DXF editable + PDF a escala con cotas reales, revisión de DXF ajenos y despiece de maquetas |
 | `auditoria-redes-y-pauta` | Auditoría honesta de Instagram y Facebook con datos de Metricool (y Meta Ads si está conectado): causas de poco alcance, lo que sí funcionó, plan orgánico, pauta, presupuesto en moneda local y KPIs |
 
 ### Ingeniería
@@ -114,6 +120,11 @@ Ambos llevan una bitácora de decisiones y costos. Cada skill funciona sola con 
 | `preparar-pre-commit` | Husky + lint-staged + Prettier + ESLint + PHPCS (manual) |
 | `consenso-multiagente` | Varios subagentes deciden por separado y luego debaten |
 | `correo-con-dominio-propio` | Correo con tu dominio (contacto@...): elige el camino (reenvío, cPanel, Zoho, Workspace), pone MX/SPF/DKIM/DMARC, crea el buzón, verifica y prueba; más trampas para automatizar paneles con el navegador |
+| `paquete-de-arranque` | De idea platicada a paquete para Claude Code: spec, CLAUDE.md, fases con criterio de terminado, prompts, modelo por fase y guía de stack |
+| `kit-demo-cliente` | Kit para construir una demo vendible por giro: flujo que vende, modo presentación, modo en vivo con QR y calidad |
+| `asistente-ia-24-7` | Asistentes y agentes propios en un servidor: memoria, aprobación humana, WhatsApp Business, respaldo si se cae y costos |
+| `dominios-y-despliegue` | Subdominio y VPS en línea: quién manda en el DNS, HTTPS, servicio y verificación; quitar páginas de Google y avisos de brecha |
+| `electronica-esp32-arduino` | ESP32, Arduino y servos: cableado seguro, errores de carga, pantalla, audio, figuras que se mueven y aparatos de voz |
 | `apps-manejables-por-ia` | Prepara una app, editor o plugin para que primero funcione a mano y luego lo manejen IAs: cada acción como comando con esquema, JSON versionado, MCP (Abilities API + MCP Adapter en WordPress), llaves solo en tu servidor y créditos con OpenRouter |
 
 ### Mantenimiento

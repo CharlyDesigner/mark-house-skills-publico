@@ -8,6 +8,8 @@ argument-hint: "[qué editar o exportar]"
 
 Todas las recetas probadas están en [recetas-ffmpeg.md](recetas-ffmpeg.md). Trabaja siempre sobre copias; los originales no se tocan.
 
+Transcribir, traducir o convertir un tutorial en pasos: [transcripcion.md](transcripcion.md).
+
 ## Orden de trabajo
 1. **Inventario**: `ffprobe` de cada clip (resolución, fps, duración, códec, audio). Normaliza todo a la misma resolución, fps y formato de píxel antes de montar, o el `concat` falla o tartamudea. Si el proyecto se convirtió de otro editor (Premiere → XML → otro), lee el reporte de conversión: suelen perderse los niveles de audio (la música queda tapando la voz), las transiciones de plugins (Animation Composer, .mogrt) y efectos. Mide el loudness y repón lo perdido.
 2. **Montaje** según la lista de tomas: primero el corte de ritmo (sin color ni efectos). Revisa el corte con la hoja de contacto de `revision-visual`.

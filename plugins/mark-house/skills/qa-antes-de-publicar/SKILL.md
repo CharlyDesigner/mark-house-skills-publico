@@ -12,6 +12,8 @@ Identifica qué cambió (`git diff` contra la rama base, o la spec/ticket) y qu�
 ## 2. Ejecuta, no supongas
 Para cada punto del checklist, verifica con evidencia: correr la prueba, hacer el `curl`, abrir la página con Playwright y tomar captura en 375px y 1440px, leer la consola, correr Lighthouse, revisar el código. Si un punto no se puede verificar en este entorno, márcalo como "no verificado" con la razón; nunca como aprobado.
 
+Para páginas y PWA, empieza con el script de [pruebas-de-pagina.md](pruebas-de-pagina.md): `python3 ${CLAUDE_SKILL_DIR}/scripts/revisar_html.py <archivo o URL>`.
+
 Si hay varias áreas independientes (backend, UI, rendimiento), revísalas con subagentes en paralelo y junta los hallazgos.
 
 ## 3. Reporte

@@ -27,7 +27,7 @@ Revisa qué herramientas de generación existen en esta sesión (MCPs conectados
 ```
 - Concreto gana a adjetivos: "copper kettle with dented lid, steam curling" > "beautiful kettle".
 - Pon lo más importante al principio.
-- Texto en la imagen: entre comillas, corto, y di dónde va: `the words "GOMI RAMEN" in bold red letters on the banner`.
+- Texto en la imagen: entre comillas, corto, y di dónde va: `the words "NOODLE BAR" in bold red letters on the banner`.
 - Si el modelo acepta prompt negativo, úsalo para los fallos recurrentes (extra fingers, watermark, text artifacts), no como lista de 50 palabras.
 - Proporción según destino: 16:9 video/web · 9:16 reels/stories · 1:1 o 4:5 feed · 3:2 foto · 2:3 poster.
 
@@ -37,6 +37,8 @@ Revisa qué herramientas de generación existen en esta sesión (MCPs conectados
 3. **Corrige el prompt, no la suerte**: cambia una cosa a la vez y anota qué cambió.
 4. **Refina** la elegida: edición localizada (inpainting) para errores puntuales en vez de regenerar todo.
 5. **Final**: resolución alta o upscale; guarda con nombre descriptivo (`06_tomas/1A_keyframe_v3.png`) y registra en la bitácora prompt, modelo, semilla y costo.
+
+Edición, keyframes para video, referencias múltiples e imágenes que llevarán texto por código: [keyframes-y-edicion.md](keyframes-y-edicion.md).
 
 ## 4. Consistencia
 - Personajes: ver `diseno-de-personajes` (referencia > imagen a imagen > ficha fija + semilla).

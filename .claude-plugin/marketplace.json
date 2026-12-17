@@ -8,7 +8,7 @@
     {
       "name": "mark-house",
       "source": "./plugins/mark-house",
-      "description": "45 skills en español: dos directores (creativo y de proyecto) que encadenan arte, personajes, guion, dirección de escena, IA de imagen y video, Blender, animación con código, Three.js, ffmpeg, mesa de edición visual, edición en vivo en FilmCraft, diseño de juegos, identidad visual y un equipo de ingeniería con TDD, depuración, QA y guardarrailes, y correo con dominio propio (MX, SPF, DKIM, DMARC).",
+      "description": "56 skills en español: dos directores (creativo y de proyecto) que encadenan arte, personajes, guion, dirección de escena, IA de imagen y video, Blender, animación con código, Three.js, ffmpeg, mesa de edición visual, edición en vivo en FilmCraft, diseño de juegos, identidad visual y un equipo de ingeniería con TDD, depuración, QA y guardarrailes, y correo con dominio propio (MX, SPF, DKIM, DMARC), planos DXF, PDF para imprimir, electrónica con ESP32, overlays, agentes 24/7 y paquetes de arranque para Claude Code.",
       "category": "productivity",
       "tags": [
         "español",

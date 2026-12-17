@@ -43,6 +43,11 @@ Estudio web de generación con IA (imagen, video, audio, 3D) con conector MCP. C
 - Si una voz falla dos veces, cambia de voz o de modelo en vez de seguir reintentando. Respaldo que funcionó para locución comercial masculina: `gemini-3-1-flash-tts` + **Charon** (culto y grave), `tono: "anuncio"`, `velocidad: "natural"` → 2.06 créditos por ~390 caracteres (≈ 6.7 por 1000), 28.5 s de voz. Ojo: los modelos 3.1/2.5 tienen su propia lista de 30 voces (no incluye Zeno); consúltala con `listar_voces`.
 - Fallas pasajeras: `esperar_generacion` puede responder "Bad Gateway" (vuelve a llamarla, no repitas la creación) y una voz puede fallar con "La generación no está bien configurada en el servidor": un reintento único funcionó. Si falla dos veces, avisa al usuario.
 - Avatar que habla cobra 3–27 créditos por segundo de audio: di el costo antes.
+- Lote en paralelo: pueden fallar algunas sin aviso (6 de 8 salieron). Compara cuántas pediste contra cuántas llegaron y repite **solo** las faltantes.
+- Copia la URL que devuelve la herramienta; si la armas a mano con otro `jobId` baja un archivo diminuto. Revísalo con `ffprobe`.
+- Video vertical: mide el primer clip. Una variante de imagen a video devolvió 16:9 pidiendo 9:16; la variante con referencias sí respetó el formato.
+- Presupuesto: avisa **antes** de rebasar el tope acordado, no al final.
+- Personaje propio en una escena: `crear_imagen` con el modelo de edición y `referencias: ["<nombre de listar_personajes>", ...]` (2 vistas del mismo personaje funcionan bien). Medido: 18 créditos por imagen en 2K 4:5. Para dejar zonas vacías donde irá texto por código, ver `generacion-imagen-ia`.
 
 ## Encadenar con video por código
 Voz + música del estudio → `motion-graphics-canvas` (rejilla de compases, tiempos de palabra, ducking, render) → `postproduccion` si hace falta montaje con otros clips.

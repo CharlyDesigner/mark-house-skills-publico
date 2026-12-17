@@ -19,6 +19,8 @@ Un diseño bien entregado se implementa a la primera. El agente que construye **
 ```
 Numera las pantallas igual en las tres carpetas (`01-explorar`, `02-crear`…) y úsalas en la tabla "pantalla → ruta real" del HANDOFF.
 
+**El mockup manda en lo visual, no en la funcionalidad.** Lo que existe en el sistema real y no sale en el diseño (filtros, votos, alertas, historial) **se conserva y se viste** con el estilo nuevo; no se borra. Escríbelo así en el HANDOFF y aclara que los marcadores de plantilla y los datos de muestra no son código ni contenido real. Los enlaces privados no los abre el agente: mete todo en el zip.
+
 ## Pasos
 1. **Revisa el sistema real primero.** Recorre la app actual (rutas, menús, textos, precios, costos) y anota lo que el diseño debe respetar. Los textos de producto salen del sitio real, no de tu memoria.
 2. **Escribe `HANDOFF.md`** con `plantilla-handoff.md`. Lo no negociable:

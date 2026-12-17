@@ -20,6 +20,8 @@ Los modelos de video generan **clips cortos** (normalmente 4–10 s). Una pieza 
 4. **Frame final** (si el modelo lo soporta): fija también el último frame para transiciones controladas o para encadenar con el siguiente clip.
 5. **Prueba barata** (baja resolución o pocos segundos), mira el resultado con `revision-visual` (hoja de contacto de frames), y luego genera la versión final.
 
+Para escenas con drama, varias tomas o referencias, lee [direccion-de-tomas.md](direccion-de-tomas.md): funciones de toma, ritmo y fallas por modelo.
+
 ## Continuidad entre clips
 - Extrae el último frame del clip aprobado y úsalo como primer frame del siguiente cuando la acción continúa:
   `ffmpeg -sseof -0.1 -i clip.mp4 -frames:v 1 -update 1 ultimo.png`
@@ -37,6 +39,7 @@ Los modelos de video generan **clips cortos** (normalmente 4–10 s). Una pieza 
 | El personaje cambia | Imagen a video desde el keyframe, ficha idéntica, menos duración |
 | Movimiento de cámara ignorado | Un solo movimiento, nombrado al inicio del prompt |
 | Todo se mueve en "cámara lenta" | Verbos de velocidad: "quickly", "snaps", "bursts" |
+| Sale en otro formato (16:9 en vez de 9:16) | Mide el primer clip con `ffprobe` antes del lote; cambia de variante del modelo |
 | Física rara | Simplifica la acción o pártela en dos clips |
 
 ## Ensamblado

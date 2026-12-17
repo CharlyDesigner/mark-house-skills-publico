@@ -105,4 +105,8 @@ Audio normalizado a −14 LUFS / −1.5 dBTP. Verifica con `ffmpeg -i MiVideo_9x
 - **La música generada no siempre respeta el BPM pedido**: de dos variantes de Suno, una salió a 120 BPM y la otra a ~161; elige la que se pueda medir con una rejilla estable.
 - Render medido: 1020 cuadros 1080×1920 en ~75 s con 2 workers (JPEG 0.96); en pixel art, 987 cuadros en ~27 s.
 - `exportar.py` puede imprimir `slice=P but 2pass stats say B` de x264: es un aviso, el archivo sale bien (peso y LUFS verificados).
+- **Tiempos escritos dos veces se desfasan**: expón en la página `getMeta()` (escenas, golpes, inicio de cada voz) y que el script de audio lo lea; nada de copiar segundos a mano.
+- **Video largo o a 60 fps**: renderiza por tramos de cuadros en paralelo y une con `ffmpeg -f concat -c copy`. El dibujo debe depender solo del número de cuadro.
+- **Siglas y modelos en la voz**: escríbelos como suenan ("E S P treinta y dos, S tres") y deja el texto correcto en los subtítulos.
+- **Esquema técnico ilustrativo** (chip, motor): datos de la hoja oficial y la nota "representación, no es el diseño real".
 - Para estética retro usa `pixel-art-animado` (misma rejilla y scripts, otra plantilla).

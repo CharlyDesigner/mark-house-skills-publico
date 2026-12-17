@@ -39,6 +39,7 @@ Usa la skill `actualizar-mis-skills`. Reglas:
 6. **Probado o marcado**: toda receta, comando o script se prueba antes de entrar. Lo no probado se marca `(sin probar)`.
 7. **Cero datos privados**: nada de llaves, contraseñas, datos de clientes, IPs de servidores ni rutas personales. `validar.py` busca secretos obvios, pero la responsabilidad es tuya.
 8. **Generales, no de un cliente**: las skills sirven para cualquier proyecto. Lo específico de un proyecto va en el `CLAUDE.md` de ese proyecto.
+   **Sin marcas**: no menciones marcas de clientes ni de proyectos en textos, ejemplos, datos semilla ni changelog; usa nombres inventados o `<marca>`. Sí se nombran las herramientas necesarias para la receta.
 9. **Una regla, un lugar**: si una lección contradice algo existente, reemplázalo; no dejes dos versiones.
 10. **Referencias entre skills** por nombre corto (`revision-visual`); como plugin se ven como `mark-house:revision-visual`.
 

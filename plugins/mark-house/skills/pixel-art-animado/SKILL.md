@@ -14,6 +14,8 @@ npm i @fontsource/press-start-2p @fontsource/pixelify-sans
 ```
 Edita `CFG` (textos, nombre del personaje, qué líneas de voz son del personaje y cuáles llevan subtítulos) y `EV` (compás de cada escena). Trae 4 escenas de ejemplo: cuarto de noche con el personaje que enciende y habla, tarjeta de personaje con stats, menú de misiones con palomitas, final con ondas y confeti.
 
+**¿El personaje viene de una foto o ilustración?** Genera el arte base con IA una sola vez, pásalo a pixel real (cuadrícula nativa y paleta limitada) con `${CLAUDE_SKILL_DIR}/scripts/pixelizar.py` y anímalo con `${CLAUDE_SKILL_DIR}/scripts/escena_pixel.py`: ver [kit-desde-ia.md](kit-desde-ia.md) y [prompts-kit.md](prompts-kit.md).
+
 ## Reglas del estilo
 | Regla | Cómo |
 |---|---|

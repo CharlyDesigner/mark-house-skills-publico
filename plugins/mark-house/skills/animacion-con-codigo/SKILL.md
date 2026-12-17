@@ -12,6 +12,7 @@ argument-hint: "[qué animar, duración y formato]"
 | Video MP4 (reels, YouTube, comerciales, explicativos) | **Remotion** (React → video, preciso al cuadro) |
 | Video vertical con voz y música al beat, sin React ni build | **Canvas 2D + Chrome headless** (ver `motion-graphics-canvas`: scripts y plantilla probados) |
 | Lo mismo en estética retro / videojuego | **Pixel art en Canvas** (ver `pixel-art-animado`) |
+| Personaje de una sola imagen que habla | Títere por parches de boca: [titere-por-parches.md](titere-por-parches.md) |
 | Animación dentro de una web | **GSAP** (+ ScrollTrigger), CSS, Web Animations API |
 | Íconos y microinteracciones ligeras | SVG + CSS, o **Lottie** |
 | 3D interactivo o 3D en video | Three.js / React Three Fiber (ver `escenas-3d-web`), Blender (ver `produccion-3d`) |

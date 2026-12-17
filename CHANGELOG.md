@@ -2,6 +2,30 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.17.0] — 2026-12-17
+Puesta al día con lo aprendido en noviembre y diciembre: 11 skills nuevas y 11 mejoradas.
+
+Nuevas:
+- **planos-dxf** — planos en DXF + PDF con ezdxf; `inspeccionar_dxf.py` (capas, unidades y entidades perdidas que arruinan la escala) y `render_dxf.py` (PNG o PDF a escala sin CAD), probados; despiece de maquetas.
+- **pdf-para-imprimir** — catálogos, agendas y documentos; `html_a_pdf.py` (avisa qué página se desborda) e `imponer.py` (2 por hoja, doble cara, cortar y apilar), probados; imágenes libres con créditos.
+- **electronica-esp32-arduino** — reglas eléctricas, errores de carga, diagnóstico I2C, figuras con servo y aparato de voz con servidor propio.
+- **paquete-de-arranque** — de idea a paquete por fases para Claude Code, con guía de stack y ahorro de límites.
+- **asistente-ia-24-7** — hub, memoria, aprobaciones, respaldo, WhatsApp Business, prospección y panel del servidor.
+- **dominios-y-despliegue** — quién manda en el DNS, despliegue verificado, quitar páginas de Google y avisos de brecha.
+- **overlays-para-stream** — núcleo único, motor de temas y stinger sin cambio de escena.
+- **estudio-material-webgpu** — objetos blandos interactivos con WebGPU y XPBD.
+- **kit-demo-cliente**, **posts-desde-fotos**, **logos-redes-svg** — estaban en ramas sin fusionar.
+
+Mejoradas:
+- **pixel-art-animado** — segunda vía: kit de personaje desde foto o ilustración (`pixelizar.py`, `escena_pixel.py`), probada de punta a punta.
+- **qa-antes-de-publicar** — `revisar_html.py` (desborde, texto fuera del botón, áreas táctiles, consola), pruebas de PWA y comparación justa entre versiones.
+- **auditoria-redes-y-pauta** — publicar, detener y verificar con Metricool; mezcla de contenido, alarmas de campaña y flujo semanal con aprobación.
+- **generacion-video-ia** y **generacion-imagen-ia** — dirección de tomas, keyframes y edición (ideas de smixs/visual-skills, CC BY 4.0).
+- **animacion-con-codigo** — personaje que habla por parches de boca (sin probar).
+- **postproduccion** — transcribir, traducir y convertir tutoriales en pasos.
+- **motion-graphics-canvas**, **studio-mark-ia**, **entrega-de-diseno**, **revision-visual** — trampas nuevas.
+- **CLAUDE.md** — regla: sin marcas de clientes ni de proyectos.
+
 ## [1.16.0] — 2026-12-04
 Lecciones de un anuncio 9:16 de 32 s hecho con Remotion a partir de un sitio web (capturas reales en celular y laptop, voz y música de Studio Mark IA):
 - **motion-graphics-remotion** — scripts nuevos y probados: `capturar_sitio.mjs` (celular y escritorio, una captura por pantalla, pasa avisos de edad/cookies, reporta fuentes), `tira_scroll.py` (une capturas en tiras para el scroll de los mockups y avisa sobre 8000 px) y `detectar_parpadeo.py` (encuentra cuadros corruptos A-B-A en el MP4; código 1 si hay). Paso 9 nuevo: verificar el MP4 antes de entregar. Tabla de trampas del render sin GPU: concurrencia ≥ 2 con swiftshader corrompe cuadros alternos (mosaico) → `setConcurrency(1)`; imágenes de > ~8000 px salen negras; `fullPage` pierde secciones con scroll; `@fontsource` CSS falla en el bundler → woff2 + `FontFace`. Voz de corrido cortada por frases con `silencedetect` y música con el drop en un corte. `recetas.md` con config, fuentes, movimiento, mockups, cortinilla y grano.
