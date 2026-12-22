@@ -2,6 +2,11 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.18.0] — 2026-12-22
+Lecciones de modelar y animar tres personajes en Three.js con puro código, y de juntarlos en una escena:
+- **personajes-3d-codigo** (skill nueva) — `plantilla.html` con un personaje original listo para cambiar (campos de distancia a malla, material de vinil, manos con dedos y esqueleto, cara en shader, resortes, reflejo y bloom); `cuadros.mjs` (momentos sueltos o T-pose), `comparar.py` (silueta contra la lámina, por altura), `ik.mjs` (ángulos del brazo para un punto o trayectoria) y `video.mjs` (MP4 cuadro por cuadro), probados. `recetas.md` con medición, accesorios, gestos con objeto, varios personajes y 12 trampas.
+- **escenas-3d-web**, **diseno-de-personajes** — enlazan la skill nueva.
+
 ## [1.17.0] — 2026-12-17
 Puesta al día con lo aprendido en noviembre y diciembre: 11 skills nuevas y 11 mejoradas.
 

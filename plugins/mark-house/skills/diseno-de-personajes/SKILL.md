@@ -42,7 +42,7 @@ Se pega **idéntica** en cada generación, seguida de la acción de la toma y el
 Para videos: genera primero el frame clave aprobado de cada toma y anímalo; no generes al personaje desde cero en cada clip.
 
 ## 5. Para 3D y animación
-Agrega a `ficha.md`: escala real en metros, topología prevista (low/mid/high poly, presupuesto de triángulos si es para juego o web), partes separadas (ojos, pelo, ropa), necesidades de rig (dedos, cara con blendshapes o huesos), y si irá a Mixamo/auto-rig (requiere A/T-pose, malla cerrada, sin partes flotantes). Continúa en `produccion-3d`.
+Agrega a `ficha.md`: escala real en metros, topología prevista (low/mid/high poly, presupuesto de triángulos si es para juego o web), partes separadas (ojos, pelo, ropa), necesidades de rig (dedos, cara con blendshapes o huesos), y si irá a Mixamo/auto-rig (requiere A/T-pose, malla cerrada, sin partes flotantes). Continúa en `produccion-3d` (Blender, GLB) o en `personajes-3d-codigo` (Three.js con puro código).
 
 ## Derechos
 Diseña personajes **originales**. Si el usuario pide uno idéntico a un personaje con dueño o a una persona real, propón uno original con el mismo espíritu.

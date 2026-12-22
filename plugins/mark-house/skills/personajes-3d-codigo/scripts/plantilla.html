@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Personaje 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0c0d0f;overflow:hidden}
+#caja{position:relative;width:100%;height:100dvh;overflow:hidden;touch-action:pan-y;cursor:grab}
+canvas{width:100%;height:100%;display:block}
+nav{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+button{border:0;border-radius:8px;height:44px;padding:0 18px;font:500 15px system-ui,sans-serif;cursor:pointer;background:#26282c;color:#f3f1ee}
+button:first-child{background:#ff7a59;color:#231008}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body>
+<div id="caja"><canvas id="lienzo" role="img" aria-label="Personaje 3D saludando"></canvas>
+<nav><button id="saludar">Saludar</button><button id="saltar">Saltar</button></nav></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+/* ================= 0. UTILIDADES ================= */
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),D=Math.PI/180;
+const caja=document.getElementById('caja'),cv=document.getElementById('lienzo');
+const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputColorSpace=T.LinearSRGBColorSpace; // el paso final convierte a sRGB
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.1,90);
+const add=(p,g,m,sombra=true)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=sombra;p.add(o);return o};
+
+/* ================= 1. ESTUDIO DE LUZ (entorno hecho con paneles, sin HDRI) ================= */
+{const e=new T.Scene();e.background=new T.Color(.05,.052,.058);
+const panel=(x,y,z,w,h,r,g,b)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(r,g,b),side:2}));m.position.set(x,y,z);m.lookAt(0,1,0);e.add(m)};
+panel(-3.6,4.2,4.6,3.4,2.6,13,12.7,12.2);  // principal, arriba a la izquierda
+panel(4.6,2.6,4,2,3.6,4.6,4.7,5);          // relleno
+panel(0,6.5,-1,4,1.6,5,5,5);               // cenital
+panel(4.8,2.4,-3.6,1.3,5,5.7,5.4,5.2);panel(-4.8,2.2,-3.6,1.3,5,5,4.8,4.7); // contras que dibujan el borde
+const f=new T.Mesh(new T.CircleGeometry(9,24),new T.MeshBasicMaterial({color:new T.Color(.10,.10,.11)}));f.rotation.x=-Math.PI/2;f.position.y=-.4;e.add(f);
+scene.environment=new T.PMREMGenerator(R).fromScene(e,.02).texture}
+const key=new T.DirectionalLight('#fff8f0',2.35);key.position.set(-2.6,5.2,4.4);key.target.position.y=1;key.castShadow=true;
+key.shadow.mapSize.set(1536,1536);key.shadow.radius=5;key.shadow.bias=-.0006;key.shadow.normalBias=.022;
+Object.assign(key.shadow.camera,{left:-2.2,right:2.2,top:2.6,bottom:-2,near:1,far:14});
+scene.add(key,key.target,new T.HemisphereLight('#ffffff','#6a6f7c',.18));
+[['#fff4ee',2.2,4,2.6,-3.6],['#eef6ff',2,-4,2.2,-3.4]].forEach(l=>{const d=new T.DirectionalLight(l[0],l[1]);d.position.set(l[2],l[3],l[4]);scene.add(d)});
+
+/* ================= 2. MATERIAL: físico + poro de vinil + oclusión analítica por esferas ================= */
+const poro=(()=>{const n=256,c=16,h=new Float32Array(n*n),px=[],py=[];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let i=0;i<c*c;i++){px.push(rnd()*.9+.05);py.push(rnd()*.9+.05)}
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n*c,v=y/n*c,cx=u|0,cy=v|0;let a=9,b=9;
+for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=((cy+j+c)%c)*c+(cx+i+c)%c,d=Math.hypot(cx+i+px[k]-u,cy+j+py[k]-v);if(d<a){b=a;a=d}else if(d<b)b=d}h[y*n+x]=ss(0,.42,b-a)}
+const o=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(i,j)=>h[((y+j+n)%n)*n+(x+i+n)%n],k=(y*n+x)*4;
+o[k]=cl(.5+(q(1,0)-q(-1,0))*1.1)*255;o[k+1]=cl(.5+(q(0,1)-q(0,-1))*1.1)*255;o[k+2]=h[y*n+x]*255;o[k+3]=255}
+const t=new T.DataTexture(o,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t})();
+// Esferas que "tapan" luz: 0 cuerpo · 1-2 mano y codo derechos · 3-4 izquierdos · 5-6 pies
+const NO=7,OCC=Array.from({length:NO},()=>new T.Vector4(0,-9,0,.1)),U={occ:{value:OCC},poro:{value:poro}};
+const sinMi=(...a)=>OCC.map((_,i)=>a.includes(i)?0:1); // una pieza no se oscurece con su propia esfera
+// o: head/color/normal/end = GLSL extra · bump/freq = poro · self = máscara de esferas · uni = uniforms
+function mat(par,o={}){const m=new T.MeshPhysicalMaterial(par);
+m.customProgramCacheKey=()=>[o.head,o.color,o.normal,o.end,o.bump,o.freq].join('|'); // SIN ESTO three.js mezcla los shaders de dos materiales parecidos
+m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.uni||{});s.uniforms.uSelf={value:o.self||OCC.map(()=>1)};
+s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vB;varying vec3 vW;varying vec3 vBn;')
+.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;vBn=normal;')
+.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vB;varying vec3 vW;varying vec3 vBn;uniform vec4 occ[${NO}];uniform float uSelf[${NO}];uniform sampler2D poro;uniform mat3 normalMatrix;float gAO;${o.head||''}`)
+.replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||''))
+.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+${o.bump?`{vec3 w=abs(normalize(vBn));w*=w;w*=w;w/=w.x+w.y+w.z;vec3 q=vB*${(o.freq||1.5).toFixed(2)};
+vec2 a=texture2D(poro,q.zy).xy-.5,b=texture2D(poro,q.xz).xy-.5,c=texture2D(poro,q.xy).xy-.5;
+vec3 g=w.x*vec3(0.,a.y,a.x)+w.y*vec3(b.x,0.,b.y)+w.z*vec3(c.xy,0.);normal=normalize(normal-${o.bump.toFixed(2)}*(normalMatrix*g));}`:''}
+${o.normal||''}`)
+.replace('#include <aomap_fragment>',`{vec3 wn=inverseTransformDirection(normal,viewMatrix);gAO=1.;
+for(int i=0;i<${NO};i++){vec3 d=occ[i].xyz-vW;float l=length(d);gAO*=1.-uSelf[i]*clamp((dot(wn,d)/l*.65+.35)*pow(min(occ[i].w/l,1.),2.4),0.,.93);}
+gAO*=mix(.5,1.,smoothstep(-.02,.42,vW.y+max(wn.y,0.)*2.));
+reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=gAO;reflectedLight.directDiffuse*=mix(.55,1.,gAO);reflectedLight.directSpecular*=mix(.5,1.,gAO);}`)
+.replace('#include <opaque_fragment>',(o.end||'')+'\n#include <opaque_fragment>')};
+return m}
+
+/* ================= 3. FORMAS: campos de distancia (SDF) → malla suave ================= */
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25},smax=(a,b,k)=>-smin(-a,-b,k);
+const caps=(x,y,z,a,b,r1,r2)=>{const bx=b[0]-a[0],by=b[1]-a[1],bz=b[2]-a[2],px=x-a[0],py=y-a[1],pz=z-a[2],t=cl((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz));return Math.hypot(px-bx*t,py-by*t,pz-bz*t)-mix(r1,r2,t)};
+const elip=(x,y,z,c,r)=>{x-=c[0];y-=c[1];z-=c[2];const k0=Math.hypot(x/r[0],y/r[1],z/r[2]),k1=Math.hypot(x/(r[0]*r[0]),y/(r[1]*r[1]),z/(r[2]*r[2]));return k0<.001?-Math.min(...r):k0*(k0-1)/k1};
+// Surface nets + 3 pasos de Newton hacia la superficie: sin escalones y con normales exactas
+function malla(f,lo,hi,h){const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=n,v=new Float32Array(X*Y*Z);
+for(let k=0,q=0;k<Z;k++)for(let j=0;j<Y;j++)for(let i=0;i<X;i++)v[q++]=f(lo[0]+i*h,lo[1]+j*h,lo[2]+k*h);
+const id=new Int32Array(X*Y*Z).fill(-1),P=[],I=[],at=(i,j,k)=>i+X*(j+Y*k);
+for(let k=0;k<Z-1;k++)for(let j=0;j<Y-1;j++)for(let i=0;i<X-1;i++){let m=0,x=0,y=0,z=0,c=0;const g=[];
+for(let q=0;q<8;q++){const d=v[at(i+(q&1),j+(q>>1&1),k+(q>>2))];g.push(d);if(d<0)m|=1<<q}
+if(m===0||m===255)continue;
+for(let q=0;q<8;q++)for(let b=1;b<8;b<<=1)if(!(q&b)){const r=q|b;if((g[q]<0)!==(g[r]<0)){const t=g[q]/(g[q]-g[r]);x+=(q&1)+(b===1?t:0);y+=(q>>1&1)+(b===2?t:0);z+=(q>>2)+(b===4?t:0);c++}}
+id[at(i,j,k)]=P.length/3;P.push(lo[0]+(i+x/c)*h,lo[1]+(j+y/c)*h,lo[2]+(k+z/c)*h)}
+const quad=(a,b,c,d,s)=>s?I.push(a,b,c,a,c,d):I.push(a,c,b,a,d,c);
+for(let k=1;k<Z-1;k++)for(let j=1;j<Y-1;j++)for(let i=1;i<X-1;i++){const a=v[at(i,j,k)]<0;
+if(a!==v[at(i+1,j,k)]<0)quad(id[at(i,j-1,k-1)],id[at(i,j,k-1)],id[at(i,j,k)],id[at(i,j-1,k)],a);
+if(a!==v[at(i,j+1,k)]<0)quad(id[at(i-1,j,k-1)],id[at(i-1,j,k)],id[at(i,j,k)],id[at(i,j,k-1)],a);
+if(a!==v[at(i,j,k+1)]<0)quad(id[at(i-1,j-1,k)],id[at(i,j-1,k)],id[at(i,j,k)],id[at(i-1,j,k)],a)}
+const N=new Float32Array(P.length),e=.004;
+for(let i=0;i<P.length;i+=3){let gx,gy,gz;for(let r=0;r<4;r++){const x=P[i],y=P[i+1],z=P[i+2],d=f(x,y,z);
+gx=f(x+e,y,z)-f(x-e,y,z);gy=f(x,y+e,z)-f(x,y-e,z);gz=f(x,y,z+e)-f(x,y,z-e);const l=Math.hypot(gx,gy,gz)||1,q=l/(2*e);gx/=l;gy/=l;gz/=l;
+if(r<3){const s=cl(d/q,-h*.6,h*.6);P[i]-=gx*s;P[i+1]-=gy*s;P[i+2]-=gz*s}}N[i]=gx;N[i+1]=gy;N[i+2]=gz}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(I);return g}
+// Punto y normal del frente de una SDF en (x,y): para pegar ojos, botones, parches…
+function enFrente(f,x,y){let z=3;for(let i=0;i<90;i++)z-=f(x,y,z)*.8;const e=.004;
+return{p:V(x,y,z),n:V(f(x+e,y,z)-f(x-e,y,z),f(x,y+e,z)-f(x,y-e,z),f(x,y,z+e)-f(x,y,z-e)).normalize()}}
+
+/* ================= 4. EL PERSONAJE  ← aquí se cambia todo (unidades: piso en y=0, ~2.4 de alto) ================= */
+const COLOR={cuerpo:'#f0633f',panza:'#ffd9b8',zapato:'#2b3350',suela:'#f6efe4'};
+const vinil={roughness:.5,sheen:.18,sheenRoughness:.5,sheenColor:new T.Color('#ffc9a8'),clearcoat:.12,clearcoatRoughness:.4};
+const root=new T.Group(),body=new T.Group(),torso=new T.Group();scene.add(root);root.add(body);
+body.position.y=.40;torso.position.y=-.40;body.add(torso);              // el cuerpo se aplasta y ladea desde la cadera (y=.40)
+
+const fCuerpo=(x,y,z)=>{const ax=Math.abs(x);                             // simétrico: se modela solo un lado
+let d=elip(x,y,z,[0,1.18,0],[.80,.86,.66]);
+d=smin(d,elip(x,y,z,[0,1.62,0],[.66,.62,.58]),.25);
+return smin(d,caps(ax,y,z,[.36,2.02,0],[.50,2.34,-.02],.135,.085),.16)};  // orejitas
+
+const B={y:1.40,open:{value:.6},smile:{value:1},mw:{value:.15}};          // boca: y del centro, apertura, sonrisa, ancho
+const mCuerpo=mat({...vinil,color:COLOR.cuerpo},{bump:.07,freq:2.2,self:sinMi(0),uni:{open:B.open,smile:B.smile,mw:B.mw,panza:{value:new T.Color(COLOR.panza)}},
+head:`uniform float open,smile,mw;uniform vec3 panza;float mD,gM;vec2 mP;
+float boca(vec2 p){float o=clamp(open,0.,1.);p.y-=mix(.07*smile,.036,o)*min(p.x*p.x/(mw*mw),1.15);
+float a=length(vec2(max(abs(p.x)-mw,0.),p.y))-.0115;vec2 r=vec2(mw+.004,p.y>0.?mix(.0115,.04,o):.0115+open*.10);
+float k0=length(p/r),k1=length(p/(r*r));return mix(a,k0*(k0-1.)/max(k1,.01),smoothstep(0.,.14,open));}`,
+color:`gM=0.;if(vB.z>0.){vec2 q=(vB.xy-vec2(0.,.92))/vec2(.50,.46);diffuseColor.rgb=mix(diffuseColor.rgb,panza,1.-smoothstep(.985,1.015,length(q)));
+for(int i=0;i<2;i++){vec2 c=(vB.xy-vec2(i==0?-.42:.42,1.42))/vec2(.13,.085);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.22,.20),.35*exp(-dot(c,c)*1.4));}
+mP=vB.xy-vec2(0.,${B.y.toFixed(3)});mD=boca(mP);gM=1.-smoothstep(-.0025,.0025,mD);diffuseColor.rgb*=mix(.74,1.,smoothstep(-.004,.018,mD));
+vec2 tq=(mP-vec2(0.,-.104*open))/vec2(.10,.06*max(open,.05));float t=length(tq);
+vec3 inn=mix(vec3(.05,.012,.015),vec3(.92,.22,.26)*(1.08-.22*t),(1.-smoothstep(.97,1.02,t))*smoothstep(.12,.3,open));diffuseColor.rgb=mix(diffuseColor.rgb,inn,gM);}`,
+end:'outgoingLight=mix(outgoingLight,outgoingLight*.8,gM);'});
+add(torso,malla(fCuerpo,[-.95,.22,-.8],[.95,2.55,.8],.036),mCuerpo);
+
+// Ojos: esfera aplastada pegada al frente; el iris se dibuja en el shader (la mirada son 2 uniforms)
+const mira={x:{value:0},y:{value:0}},EO=[.165,.205,.085],esf=new T.SphereGeometry(1,48,36),media=new T.SphereGeometry(1.05,48,24,0,Math.PI*2,0,Math.PI/2);
+const mParp=mat({...vinil,color:COLOR.cuerpo},{self:sinMi(0)});
+const ojos=[-1,1].map(q=>{const f=enFrente(fCuerpo,q*.235,1.72),g=new T.Group();g.position.copy(f.p).addScaledVector(f.n,-.03);
+g.quaternion.setFromUnitVectors(V(0,0,1),f.n.clone().lerp(V(0,0,1),.45).normalize());g.scale.set(...EO);torso.add(g);
+add(g,esf,mat({color:'#ffffff',roughness:.35,clearcoat:.3,clearcoatRoughness:.1,envMapIntensity:.7},{self:sinMi(0),uni:{gx:mira.x,gy:mira.y,gs:{value:-q}},head:'uniform float gx,gy,gs;float gH;',
+color:`{vec2 p=vB.xy-vec2(gx+gs*.12,gy);float r=length(p/vec2(.56,.62)),w=fwidth(r)+.012,z=step(0.,vB.z);
+diffuseColor.rgb=mix(vec3(.95,.945,.94),mix(vec3(.10,.045,.02),vec3(.012),smoothstep(.62,.55,r)),z*(1.-smoothstep(1.-w,1.+w,r)));
+gH=z*(1.-smoothstep(.9,1.06,length((p-vec2(.22,.28))/vec2(.17))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),gH);}`,end:'outgoingLight+=vec3(1.1)*gH;'}));
+const arr=new T.Group(),aba=new T.Group();g.add(arr,aba);add(arr,media,mParp);add(aba,media,mParp).rotation.x=Math.PI;return{arr,aba}});
+
+// Brazo: UNA malla (brazo + palma + 4 dedos) con esqueleto; el izquierdo es el mismo con scale.x=-1
+const MX=.42; // x de la muñeca
+const DED=[[.328,.085,.500,.135],[.352,-.030,.512,-.034],[.305,-.128,.440,-.186],[.150,.120,.270,.272]].map(([a,b,c,d],i)=>{const r=i===3?.061:.0575,L=Math.hypot(c-a,d-b),u=[(c-a)/L,(d-b)/L],z=i===3?.03:0,k=i===3?.02:.05;
+return{r,d:u,b:[MX+a-u[0]*k,b-u[1]*k,z],e:[MX+c-u[0]*r,d-u[1]*r,z]}}); // el 4º es el pulgar
+const brazoG=malla((x,y,z)=>{let d=caps(x,y,z,[-.05,0,0],[MX+.03,0,0],.150,.128);d=smin(d,elip(x,y,z,[MX+.18,-.012,0],[.2,.168,.112]),.09);
+let g=9;for(let i=0;i<3;i++)g=smin(g,caps(x,y,z,DED[i].b,DED[i].e,DED[i].r*1.04,DED[i].r),.012);
+return smin(smin(d,g,.035),caps(x,y,z,DED[3].b,DED[3].e,.07,DED[3].r),.06)},[-.25,-.27,-.2],[.99,.36,.2],.0165);
+const JX=[0,.10,.19,.28,MX+.03]; // hombro, 3 tramos de codo (dobla como manguera, sin quiebre) y muñeca
+{const p=brazoG.attributes.position,si=[],sw=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);let c=0;for(let j=1;j<5;j++)c+=ss(JX[j]-.07,JX[j]+.07,x);
+let bi=0,bd=9;DED.forEach((f,k)=>{const d=caps(x,y,z,f.b,f.e,f.r,f.r);if(d<bd){bd=d;bi=k}});const f=DED[bi],t=(x-f.b[0])*f.d[0]+(y-f.b[1])*f.d[1];
+const a=ss(bi===3?-.02:0,bi===3?.08:.07,t)*(1-ss(.015,.05,bd)),b=ss(.07,.13,t)*a,lo=Math.min(3,Math.floor(c)),fr=c-lo;
+if(a>0){si.push(4,5+bi*2,6+bi*2,0);sw.push(1-a,a-b,b,0)}else{si.push(lo,lo+1,0,0);sw.push(1-fr,fr,0,0)}}
+brazoG.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));brazoG.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4))}
+const HOMBRO=[.70,1.22,.04];
+function brazo(q){const g=new T.Group();g.position.set(q*HOMBRO[0],HOMBRO[1],HOMBRO[2]);g.scale.x=q;torso.add(g);const k=q>0?1:3;
+const m=new T.SkinnedMesh(brazoG,mat({...vinil,color:COLOR.cuerpo},{bump:.07,freq:2.2,self:sinMi(k,k+1)}));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
+const bs=JX.map(()=>new T.Bone());bs.forEach((b,i)=>{if(i){b.position.x=JX[i]-JX[i-1];bs[i-1].add(b)}});
+DED.forEach(f=>{const a=new T.Bone(),b=new T.Bone();a.position.set(f.b[0]-MX-.03,f.b[1],f.b[2]);b.position.set(f.d[0]*.1,f.d[1]*.1,0);bs[4].add(a);a.add(b);bs.push(a,b)});
+m.add(bs[0]);g.add(m);scene.updateMatrixWorld(true);m.bind(new T.Skeleton(bs));bs[0].rotation.order='ZYX';return{g,bs}}
+const BR=brazo(1),BL=brazo(-1); // R = derecha de la pantalla
+
+const zapG=malla((x,y,z)=>smax(smin(elip(x,y,z,[0,.10,.095],[.232,.215,.335]),elip(x,y,z,[0,.12,-.07],[.215,.215,.20]),.12),.08-y,.02),[-.3,.02,-.34],[.3,.38,.5],.024);
+const suelaG=(()=>{const p=[new T.Vector2(.0001,0)];for(let i=0;i<=20;i++){const a=(i/20-.5)*Math.PI;p.push(new T.Vector2(.86+.14*Math.pow(Math.cos(a),.7),.054+.054*Math.sin(a)))}p.push(new T.Vector2(.0001,.108));const g=new T.LatheGeometry(p,72);g.scale(.254,1,.375);g.translate(0,0,.075);g.computeVertexNormals();return g})();
+const mZap=mat({...vinil,color:COLOR.zapato},{self:sinMi(5,6)}),mSue=mat({...vinil,color:COLOR.suela},{self:sinMi(5,6)}),mPierna=mat({...vinil,color:COLOR.cuerpo},{self:[.6,0,0,0,0,0,0]});
+const pies=[-1,1].map(q=>{const g=new T.Group();g.position.set(q*.285,0,0);root.add(g);add(g,zapG,mZap);add(g,suelaG,mSue);return{g,q,l:add(root,new T.CylinderGeometry(.19,.16,1,36,8,true),mPierna)}});
+
+/* ================= 5. ANIMACIÓN: resortes + línea de tiempo ================= */
+class Resorte{constructor(x,k,z){this.x=this.t=x;this.v=0;this.k=k;this.z=z}s(d){this.v+=((this.t-this.x)*this.k-this.v*2*this.z*Math.sqrt(this.k))*d;this.x+=this.v*d}}
+const S={},res=(n,x,k,z)=>S[n]=new Resorte(x,k,z); // k = rapidez · z = amortiguación (.3 rebota, 1 no)
+// Por brazo, en grados: ra sube/baja · fw hacia el frente · tw gira la palma · el codo · wr muñeca · cu dedos · th pulgar
+for(const a of['R','L']){res('ra'+a,-57,90,.55);res('fw'+a,-9,70,.7);res('tw'+a,116,190,.8);res('el'+a,22,330,.55);res('wr'+a,4,170,.35);res('cu'+a,17,140,.5);res('th'+a,12,140,.6)}
+res('sq',1,210,.28);res('tz',0,60,.5);res('ty',0,45,.7);res('tx',0,60,.5);res('bx',0,55,.6);res('op',.9,170,.6);res('mw',.14,120,.7);res('lid',0,900,.9);res('gx',0,260,.8);res('gy',0,260,.8);res('aro',0,30,1);res('zm',.17,14,1);
+let t=0,cy=-1.15,jy=2.9,jv=0,aire=true,sig=2.2,parp=-1,quiere=0,quieto=false,ficha=false;const ptr={x:0,y:0,a:0},LEN=7.5;
+function step(d){t+=d;cy+=d;if(cy>LEN)cy-=LEN;
+const w=ss(.15,.5,cy)*(1-ss(3.75,4.1,cy)),ph=(cy-.55)*Math.PI*2*1.75,wv=ss(.55,.9,cy)*(1-ss(3.45,3.85,cy)),sn=Math.sin(ph)*wv; // w = ventana del saludo
+const ant=ss(-.05,.1,cy)*(1-ss(.13,.3,cy)),br=Math.sin(t*2.1);                              // anticipación y respiración
+S.raR.t=mix(-57+br*1.6,33+sn*5,w)-ant*10;S.fwR.t=mix(-9,10,w);S.twR.t=mix(116,6,w);
+S.elR.t=mix(20+br*2,25+sn*17,w)+48*(ss(.12,.3,cy)*(1-ss(.42,.75,cy))+ss(3.7,3.85,cy)*(1-ss(4,4.3,cy))); // dobla el codo al subir y bajar: la mano no barre medio cuadro
+S.wrR.t=mix(4,Math.sin(ph-.7)*wv*20,w);S.cuR.t=mix(17,2-Math.cos(ph)*wv*5,w);S.thR.t=mix(12,0,w);              // la muñeca va retrasada respecto al codo
+S.raL.t=mix(-57-br*1.6,-55+sn*3,w);S.fwL.t=-9;S.twL.t=116;S.elL.t=20-br*2;S.wrL.t=4;S.cuL.t=17;S.thL.t=12;
+S.tz.t=mix(br*.5,2.4-sn*1.8,w);S.ty.t=mix(Math.sin(t*.7)*4,-4,w);S.tx.t=mix(-.5+br*.4,-3,w)+ant*4;S.bx.t=-.075*w;
+S.op.t=Math.max(w*.98,aire?.9:0);S.mw.t=mix(.13,.155,w);S.sq.t=1+br*.007-ant*.055;S.zm.t=aire||quiere?.17:0;
+let gx=!w&&cy>4.6&&cy<5.7?(cy>5.15?.2:-.2):0,gy=0;if(ptr.a>0){gx=ptr.x*.25;gy=ptr.y*.2;ptr.a-=d}S.gx.t=gx;S.gy.t=gy;
+sig-=d;if(sig<0){parp=.13;sig=1.6+Math.abs(Math.sin(t*7.3))*2.6}parp-=d;S.lid.t=parp>0?1:0;
+/* >>> gestos propios: ventana g=ss(a,b,cy)*(1-ss(c,d,cy)) y S.xx.t=mix(S.xx.t,valor,g) — los ángulos salen de ik.mjs <<< */
+if(quiere&&!aire){quiere-=d;S.sq.t=.80;if(quiere<=.02){quiere=0;aire=true;jv=4;S.sq.v=5}}
+if(aire){jv-=13.5*d;jy+=jv*d;S.sq.t=1+cl(Math.abs(jv)*.025,0,.13);S.raL.t=S.raR.t=mix(-40,22,cl((3-jv)/5));S.elL.t=S.elR.t=66;S.twL.t=S.twR.t=10;S.cuL.t=S.cuR.t=0;
+if(jy<=0){jy=0;aire=false;S.sq.v=Math.max(-5.2,jv*.75);S.aro.x=1;S.aro.v=0;jv=0}}                                    // cae: se aplasta y el aro destella
+for(const k in S)S[k].s(d)}
+const o3=V(0,0,0);
+function pose(){const s=ficha?1:cl(S.sq.x,.62,1.3);root.position.y=ficha?0:jy;body.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s)); // conserva volumen
+if(ficha){body.position.set(0,.40,0);body.rotation.set(0,0,0)}else{body.position.set(S.bx.x,.40+(s-1)*.18,0);body.rotation.set(S.tx.x*D,S.ty.x*D,S.tz.x*D)}
+for(const[a,o]of[['R',BR],['L',BL]]){const b=o.bs,g=k=>ficha&&!ficha[k]?0:(ficha?ficha[k]:S[k+a].x);
+b[0].rotation.set(g('tw')*D,-g('fw')*D,g('ra')*D);for(const i of[1,2,3])b[i].rotation.z=g('el')*D/3;b[4].rotation.z=g('wr')*D;
+const c=g('cu')*D;for(let i=0;i<3;i++){b[5+i*2].rotation.y=-c*(.8+i*.12);b[6+i*2].rotation.y=-c*1.15;b[5+i*2].rotation.z=[-.24,0,.34][i]*cl(g('cu')/17)}
+b[11].rotation.set(0,-g('th')*D*.8,-g('th')*D);b[12].rotation.z=-g('th')*D*.6}
+B.open.value=ficha?.02:cl(S.op.x,.02,1.3);B.mw.value=S.mw.x;mira.x.value=ficha?0:S.gx.x;mira.y.value=ficha?0:S.gy.x;uR.aro.value=S.aro.x;
+const L=ficha?0:cl(S.lid.x);ojos.forEach(e=>{e.arr.rotation.x=mix(-88,14,L)*D;e.aba.rotation.x=mix(92,-2,L*.75)*D;e.arr.visible=e.aba.visible=L>.02});
+root.updateMatrixWorld(true);const fa=aire&&!ficha?cl(jy*2):0;
+pies.forEach(f=>{f.g.rotation.set(fa*.32,f.q*.33,f.q*fa*.16);const a=V(f.g.position.x-Math.sin(f.g.rotation.y)*.05,.2,f.g.position.z-.05),b=root.worldToLocal(body.localToWorld(V(f.q*.27,.25,0))),v=b.clone().sub(a);
+f.l.position.copy(a).addScaledVector(v,.5);f.l.scale.set(1,v.length(),1);f.l.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())}); // la pierna se estira del zapato a la cadera
+torso.localToWorld(o3.set(0,1.25,0));OCC[0].set(o3.x,o3.y,o3.z,.72);
+[[BR,1],[BL,3]].forEach(([o,i])=>{o.bs[4].localToWorld(o3.set(.15,0,0));OCC[i].set(o3.x,o3.y,o3.z,.17);o.bs[2].localToWorld(o3.set(.05,0,0));OCC[i+1].set(o3.x,o3.y,o3.z,.15)});
+pies.forEach((f,i)=>{f.g.localToWorld(o3.set(0,.14,.05));OCC[5+i].set(o3.x,o3.y,o3.z,.24)})}
+
+/* ================= 6. PISO CON REFLEJO, FONDO, BLOOM Y TONO ================= */
+const hf={type:T.HalfFloatType},rt=new T.WebGLRenderTarget(4,4,{...hf,samples:4}),mk=()=>new T.WebGLRenderTarget(4,4,hf),rr=mk(),r1=mk(),r2=mk(),b1=mk(),b2=mk(),b3=mk(),b4=mk();
+const uR={rT:{value:r2.texture},rM:{value:new T.Matrix4()},aro:{value:0}};
+const piso=add(scene,new T.PlaneGeometry(14,14),mat({color:'#14151a',roughness:.55,envMapIntensity:.25,specularIntensity:0,transparent:true},{self:[.75,.5,.5,.5,.5,1,1],uni:uR,head:'uniform sampler2D rT;uniform mat4 rM;uniform float aro;',
+color:'diffuseColor.a=1.-smoothstep(2.2,5.2,length(vW.xz));',
+end:`{vec4 q=rM*vec4(vW,1.);vec2 u=q.xy/q.w;float fz=pow(max(1.-max(normalize(cameraPosition-vW).y,0.),0.),2.5);outgoingLight+=min(texture2D(rT,u).rgb,vec3(3.))*(.16+.5*fz);
+float r=length(vW.xz),k=(r-1.32)/.013,g=exp(-k*k),h=exp(-abs(r-1.32)*7.);outgoingLight+=vec3(1.,.36,.16)*(g*(1.1+3.*aro)+h*(.02+.3*aro));}`}));
+piso.castShadow=false;piso.rotation.x=-Math.PI/2;
+const FS=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false});
+const qs=new T.Scene(),qc=new T.Camera(),qm=new T.Mesh(new T.PlaneGeometry(2,2));qm.frustumCulled=false;qs.add(qm);
+const fondo=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{asp:{value:1},gris:{value:0}},depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.9999,1.);}',
+fragmentShader:'varying vec2 v;uniform float asp,gris;void main(){float r=length((v-vec2(.5,.56))*vec2(asp,.85));vec3 c=mix(vec3(.034,.032,.036),vec3(.0065,.0066,.0078),smoothstep(0.,.78,r));gl_FragColor=vec4(mix(c,vec3(0.,.55,0.),gris),1.);}'}));
+fondo.frustumCulled=false;fondo.renderOrder=-9;scene.add(fondo);
+const mB=FS(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);float W=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);vec3 s=min(texture2D(t,v+d*float(i)).rgb,vec3(6.));if(th>0.)s*=smoothstep(th,th*2.2,max(s.r,max(s.g,s.b)));c+=s*w;W+=w;}gl_FragColor=vec4(c/W,1.);}`,{t:{value:null},d:{value:new T.Vector2()},th:{value:0}});
+const mC=FS(`uniform sampler2D t,a,b;uniform float tm,plano;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+tm)*43758.5453);}
+vec3 tono(vec3 c){float p=max(c.r,max(c.g,c.b));if(p<.76)return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);} // comprime solo los brillos: el color de marca no se lava
+void main(){vec3 c=texture2D(t,v).rgb;if(plano<.5){c+=texture2D(a,v).rgb*.14+texture2D(b,v).rgb*.09;c*=1.08;float l=dot(c,vec3(.3,.55,.15));c*=mix(.74,1.,smoothstep(0.,.16,l));vec2 q=v-.5;c*=1.-dot(q,q)*.75;}c=tono(c);
+c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));if(plano<.5)c+=(h(gl_FragCoord.xy)-.5)*.018;gl_FragColor=vec4(c,1.);}`,{t:{value:rt.texture},a:{value:b2.texture},b:{value:b4.texture},tm:{value:0},plano:{value:0}});
+const pase=(m,o)=>{qm.material=m;R.setRenderTarget(o);R.render(qs,qc)};
+const blur=(s,d,x,y,th)=>{mB.uniforms.t.value=s.texture;mB.uniforms.d.value.set(x,y);mB.uniforms.th.value=th;pase(mB,d)};
+let W=0,H=0,dpr=Math.min(devicePixelRatio||1,2);
+function medir(){W=caja.clientWidth||380;H=caja.clientHeight||560;R.setPixelRatio(dpr);R.setSize(W,H,false);const w=W*dpr|0,h=H*dpr|0;rt.setSize(w,h);rr.setSize(w>>1,h>>1);[r1,r2,b1,b2].forEach(x=>x.setSize(w>>2,h>>2));[b3,b4].forEach(x=>x.setSize(w>>3,h>>3));cam.aspect=W/H;fondo.material.uniforms.asp.value=W/H}
+let yaw=0,pit=.045,vy=0,arr=0,lx=0,ly=0,ocio=9,mv=0;const mc=new T.PerspectiveCamera(),sesgo=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+const ENC={y:1.24,alto:2.9}; // encuadre de la ficha: centro y altura visible, en unidades del modelo
+function draw(){pose();const a=W/H;let ds=Math.max(7.9,7.6/Math.max(a,.3))*(1+S.zm.x),ty=1.30;cam.fov=27;cam.near=.1;cam.far=90;
+if(ficha){cam.fov=3;ty=ENC.y;ds=ENC.alto/2/Math.tan(1.5*D);cam.near=ds-6;cam.far=ds+6} // casi ortográfica: se compara con la lámina sin perspectiva
+const p=ficha?0:pit;cam.position.set(Math.sin(yaw)*Math.cos(p)*ds,ty+Math.sin(p)*ds,Math.cos(yaw)*Math.cos(p)*ds);cam.lookAt(0,ty,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+fondo.material.uniforms.gris.value=mC.uniforms.plano.value=ficha?1:0;mC.uniforms.tm.value=(t*60|0)%97;
+if(!ficha){mc.position.set(cam.position.x,-cam.position.y,cam.position.z);mc.up.set(0,-1,0);mc.lookAt(0,-ty,0);mc.projectionMatrix.copy(cam.projectionMatrix);mc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);mc.updateMatrixWorld();
+uR.rM.value.copy(sesgo).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse);
+piso.visible=fondo.visible=false;R.setClearColor(0,1);R.setRenderTarget(rr);R.render(scene,mc);blur(rr,r1,.75/r1.width,0,0);blur(r1,r2,0,1.1/r1.height,0);fondo.visible=true}
+piso.visible=!ficha;R.setRenderTarget(rt);R.render(scene,cam);
+blur(rt,b1,1.2/b1.width,0,.95);blur(b1,b2,0,1.2/b1.height,0);blur(b2,b3,1.6/b3.width,0,0);blur(b3,b4,0,1.6/b3.height,0);pase(mC,null)}
+
+/* ================= 7. INTERACCIÓN Y BUCLE ================= */
+const saltar=()=>{if(!aire&&!quiere)quiere=.16;quieto=false;ir()};
+document.getElementById('saludar').onclick=()=>{cy=0;ocio=9;quieto=false;ir()};document.getElementById('saltar').onclick=saltar;
+caja.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;arr=1;mv=0;lx=e.clientX;ly=e.clientY;try{caja.setPointerCapture(e.pointerId)}catch(_){}});
+caja.addEventListener('pointermove',e=>{const r=caja.getBoundingClientRect();ptr.x=cl((e.clientX-r.left)/r.width*2-1,-1,1);ptr.y=cl(1-(e.clientY-r.top)/r.height*2,-1,1);ptr.a=1.5;if(!arr)return;
+const dx=e.clientX-lx,dy=e.clientY-ly;mv+=Math.abs(dx)+Math.abs(dy);lx=e.clientX;ly=e.clientY;vy=cl(-dx*.008,-.07,.07);yaw-=dx*.009;pit=cl(pit+dy*.004,0,.5);ocio=0;if(quieto)draw()});
+caja.addEventListener('pointerup',()=>{if(arr&&mv<6)saltar();arr=0});caja.addEventListener('pointercancel',()=>arr=0);
+let corre=false,ult=0,vis=true,acu=0,cnt=0;
+function bucle(n){if(!vis||quieto||document.hidden){corre=false;return}requestAnimationFrame(bucle);const raw=(n-ult)/1000;ult=n;const d=cl(raw,0,.05);
+for(let k=Math.max(1,Math.round(d*240)),i=0;i<k;i++)step(d/k);                       // subpasos: los resortes duros no explotan
+if(!arr){yaw+=vy;vy*=.9;ocio+=d;if(ocio>3){yaw=((yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw*=Math.exp(-d*1.6);pit+=(.045-pit)*d*1.6}}
+draw();if(raw<.2){acu+=raw;if(++cnt===45){if(acu/45>.027&&dpr>.9){dpr=Math.max(.9,dpr*.8);medir()}acu=cnt=0}}} // si va lento, baja la resolución
+function ir(){if(!corre&&vis&&!window.PRUEBA){corre=true;ult=performance.now();requestAnimationFrame(bucle)}}
+medir();new ResizeObserver(()=>{const w=caja.clientWidth,h=caja.clientHeight;if(w&&(w!==W||h!==H)){medir();draw()}}).observe(caja);
+// Gancho de pruebas: los scripts ponen window.PRUEBA antes de cargar y el bucle en vivo NO arranca (si corre a la par, el video sale acelerado)
+if(window.PRUEBA){window.P3D={avanzar:s=>{for(let i=0,n=Math.round(s*240);i<n;i++)step(1/240)},dibujar:draw,girar:(y,p)=>{yaw=y*D;pit=p??.045},saltar,S,
+ficha:f=>{ficha=f===true?{}:f},                                                       // true = T-pose; {ra,fw,tw,el,wr,cu,th} = pose fija del brazo
+punta:(p=[.55,0,0])=>{pose();return BR.bs[4].localToWorld(V(...p)).toArray()},            // posición en el mundo de un punto de la mano derecha
+encuadre:ENC};return}
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;ir()}).observe(caja);document.addEventListener('visibilitychange',ir);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<240*2.6;i++)step(1/240);quieto=true;draw()}else ir();
+})();
+</script></body></html>

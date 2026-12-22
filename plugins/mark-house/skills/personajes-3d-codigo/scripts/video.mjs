@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// Graba la página cuadro por cuadro a MP4 (determinista: no depende de la velocidad de la máquina).
+//
+//   node video.mjs <pagina.html> <salida.mp4> [--seg 8] [--fps 30] [--tam 1080x1920]
+//
+// Sin GPU cuesta 1–2.5 s por cuadro en 1080x1920: lánzalo en segundo plano. Requiere Playwright y ffmpeg.
+import { spawn } from "node:child_process";
+import { abrir } from "./comun.mjs";
+
+const [html, salida, ...resto] = process.argv.slice(2);
+if (!html || !salida) { console.error("Uso: node video.mjs <pagina.html> <salida.mp4> [--seg 8] [--fps 30] [--tam 1080x1920]"); process.exit(1); }
+const op = {};
+for (let i = 0; i < resto.length; i += 2) op[resto[i].replace(/^--/, "")] = resto[i + 1];
+const fps = Number(op.fps ?? 30), total = Math.round(Number(op.seg ?? 8) * fps);
+const [ancho, alto] = (op.tam ?? "1080x1920").split("x").map(Number);
+const escala = Math.max(ancho, alto) > 1280 ? 1.5 : 1; // el encuadre y el bloom se ven como en un teléfono, no como en un monitor
+const { navegador, pagina, errores } = await abrir(html, Math.round(ancho / escala), Math.round(alto / escala), escala);
+const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
+  // hqdn3d quita el grano fino: sin él, el mismo video pesa varias veces más
+  "-vf", "hqdn3d=1.5:1.5:3:3", "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-movflags", "+faststart", salida],
+  { stdio: ["pipe", "inherit", "inherit"] });
+const fin = new Promise((ok) => ff.on("close", ok));
+const t0 = Date.now();
+for (let i = 0; i < total; i++) {
+  const d = await pagina.evaluate(([dt, t]) => {
+    P3D.avanzar(dt); P3D.girar(4 * Math.sin(t * 0.7)); P3D.dibujar();
+    return document.querySelector("canvas").toDataURL("image/jpeg", 0.96);
+  }, [1 / fps, i / fps]);
+  if (!ff.stdin.write(Buffer.from(d.split(",")[1], "base64"))) await new Promise((ok) => ff.stdin.once("drain", ok));
+  if (i % 30 === 29) console.log(`${i + 1}/${total} · ${((Date.now() - t0) / (i + 1) / 1000).toFixed(2)} s por cuadro`);
+}
+ff.stdin.end();
+const codigo = await fin;
+await navegador.close();
+console.log(errores.length ? `ERRORES:\n${errores.join("\n")}` : `listo: ${salida}`);
+process.exit(errores.length || codigo ? 2 : 0);

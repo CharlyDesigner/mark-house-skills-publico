@@ -10,6 +10,7 @@ argument-hint: "[qué escena o experiencia 3D]"
 - **Three.js puro + Vite**: sitios estáticos, WordPress (encolado como módulo), máximo control.
 - **React Three Fiber + drei**: apps React/Next; drei trae controles, entornos, texto 3D, cargadores y helpers listos.
 - **`<model-viewer>`**: solo mostrar un producto con AR y cero código 3D.
+- **Personaje o mascota que saluda y hace gestos**: no lo improvises aquí, usa `personajes-3d-codigo`.
 - **WebGPU** (`three/webgpu`): solo si el objetivo lo justifica; deja respaldo WebGL.
 
 ## 2. Presupuesto (móvil primero)
