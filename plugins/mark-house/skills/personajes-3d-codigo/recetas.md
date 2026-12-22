@@ -50,5 +50,9 @@
 | La mano barre medio cuadro al subir | El brazo sube extendido → dobla el codo un instante al subir y al bajar |
 | El codo tiembla | Resorte blando persiguiendo una onda rápida → `k` ≈ 330 |
 | La pierna asoma por el zapato | Más ancha que el cuello del zapato → afínala en el tobillo |
+| Una pieza desaparece solo en vivo, no en las pruebas | División entre `d` = 0 (dos cuadros con el mismo tiempo) → `Math.max(d,1e-4)` |
+| Anillos o bolitas en mechones y colas | Distancia a puntos sueltos, o radio interpolado con curva → `mechon` de `formas.js` |
+| Se abre un hueco entre el torso y las piernas | Piernas sueltas → `ponerPantalon` |
+| `Identifier 'x' has already been declared` al juntar personajes | Dos páginas con las mismas constantes → cada personaje dentro de su `crear(slot)` |
 | Los resortes explotan en equipos lentos | Paso muy grande → subpasos de 1/240 s y tope de .05 s por cuadro |
 | El MP4 pesa de más | El grano fino no se comprime → `hqdn3d` (un caso real: 57 → 8 MB) |

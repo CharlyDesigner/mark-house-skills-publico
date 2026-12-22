@@ -63,6 +63,7 @@
 - [ ] Revisión con hoja de contacto completa (`revision-visual`): sin artefactos, parpadeos ni cuadros negros
 - [ ] Consistencia de personaje, luz y color entre tomas
 - [ ] Audio: loudness medido (−14 LUFS redes), sin clipping, sin silencios accidentales
+- [ ] Voz sobre música medida **por separado** (15–20 LU al hablar, 7–11 en pausas): el total puede salir perfecto con la voz tapada
 - [ ] Subtítulos legibles en teléfono; texto dentro de zonas seguras de la plataforma
 - [ ] Derechos claros de música, voces, fuentes, imágenes y modelos usados
 - [ ] Exportes con la resolución, fps, duración y peso correctos para cada plataforma

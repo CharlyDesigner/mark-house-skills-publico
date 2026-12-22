@@ -2,6 +2,11 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.19.0] — 2026-12-22
+Lecciones de modelar a una persona en estilo muñeco y de producir dos videos con personajes que hablan:
+- **personajes-3d-codigo** — `formas.js` (rebanadas desde medidas, mechones sin anillos, contornos y pantalón con esqueleto) y `voz.py` (mezcla con la voz al frente, movimiento de boca y subtítulos palabra por palabra), probados. `video.mjs` acepta `--voz`, `--audio` y `--subs`; la plantilla ya sabe hablar. Guía `personas-y-voz.md`: avatares de personas, ropa, voz, medidas de mezcla y piezas en colaboración. 4 trampas más.
+- **qa-antes-de-publicar** — la voz se mide aparte de la música, no solo el volumen total.
+
 ## [1.18.0] — 2026-12-22
 Lecciones de modelar y animar tres personajes en Three.js con puro código, y de juntarlos en una escena:
 - **personajes-3d-codigo** (skill nueva) — `plantilla.html` con un personaje original listo para cambiar (campos de distancia a malla, material de vinil, manos con dedos y esqueleto, cara en shader, resortes, reflejo y bloom); `cuadros.mjs` (momentos sueltos o T-pose), `comparar.py` (silueta contra la lámina, por altura), `ik.mjs` (ángulos del brazo para un punto o trayectoria) y `video.mjs` (MP4 cuadro por cuadro), probados. `recetas.md` con medición, accesorios, gestos con objeto, varios personajes y 12 trampas.

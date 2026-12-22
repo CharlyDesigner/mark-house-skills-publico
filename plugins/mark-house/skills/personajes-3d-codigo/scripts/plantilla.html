@@ -166,7 +166,7 @@ const S={},res=(n,x,k,z)=>S[n]=new Resorte(x,k,z); // k = rapidez · z = amortig
 // Por brazo, en grados: ra sube/baja · fw hacia el frente · tw gira la palma · el codo · wr muñeca · cu dedos · th pulgar
 for(const a of['R','L']){res('ra'+a,-57,90,.55);res('fw'+a,-9,70,.7);res('tw'+a,116,190,.8);res('el'+a,22,330,.55);res('wr'+a,4,170,.35);res('cu'+a,17,140,.5);res('th'+a,12,140,.6)}
 res('sq',1,210,.28);res('tz',0,60,.5);res('ty',0,45,.7);res('tx',0,60,.5);res('bx',0,55,.6);res('op',.9,170,.6);res('mw',.14,120,.7);res('lid',0,900,.9);res('gx',0,260,.8);res('gy',0,260,.8);res('aro',0,30,1);res('zm',.17,14,1);
-let t=0,cy=-1.15,jy=2.9,jv=0,aire=true,sig=2.2,parp=-1,quiere=0,quieto=false,ficha=false;const ptr={x:0,y:0,a:0},LEN=7.5;
+let t=0,cy=-1.15,jy=2.9,jv=0,aire=true,sig=2.2,parp=-1,quiere=0,quieto=false,ficha=false,voz=null,hab=0;const ptr={x:0,y:0,a:0},LEN=7.5;
 function step(d){t+=d;cy+=d;if(cy>LEN)cy-=LEN;
 const w=ss(.15,.5,cy)*(1-ss(3.75,4.1,cy)),ph=(cy-.55)*Math.PI*2*1.75,wv=ss(.55,.9,cy)*(1-ss(3.45,3.85,cy)),sn=Math.sin(ph)*wv; // w = ventana del saludo
 const ant=ss(-.05,.1,cy)*(1-ss(.13,.3,cy)),br=Math.sin(t*2.1);                              // anticipación y respiración
@@ -182,7 +182,11 @@ sig-=d;if(sig<0){parp=.13;sig=1.6+Math.abs(Math.sin(t*7.3))*2.6}parp-=d;S.lid.t=
 if(quiere&&!aire){quiere-=d;S.sq.t=.80;if(quiere<=.02){quiere=0;aire=true;jv=4;S.sq.v=5}}
 if(aire){jv-=13.5*d;jy+=jv*d;S.sq.t=1+cl(Math.abs(jv)*.025,0,.13);S.raL.t=S.raR.t=mix(-40,22,cl((3-jv)/5));S.elL.t=S.elR.t=66;S.twL.t=S.twR.t=10;S.cuL.t=S.cuR.t=0;
 if(jy<=0){jy=0;aire=false;S.sq.v=Math.max(-5.2,jv*.75);S.aro.x=1;S.aro.v=0;jv=0}}                                    // cae: se aplasta y el aro destella
+if(voz)hablar(d);
 for(const k in S)S[k].s(d)}
+// Habla: voz = volumen a 120 Hz (sale de voz.py). La boca sigue el volumen; cabeza y cuerpo, una versión lenta.
+function hablar(d){const f=t*120,i=f|0,e=i<voz.length-1?mix(voz[i],voz[i+1],f-i):0;hab+=(e-hab)*Math.min(1,d*9);S.op.k=900;S.op.z=.95; // la boca necesita un resorte duro o llega tarde
+S.op.t=e>.03?.12+e*.95:.02;S.mw.t=.13+.03*Math.min(1,e*1.4);S.tx.t-=hab*3;S.tz.t+=Math.sin(t*5.3)*hab*3;S.ty.t+=Math.sin(t*2.4)*hab*6}
 const o3=V(0,0,0);
 function pose(){const s=ficha?1:cl(S.sq.x,.62,1.3);root.position.y=ficha?0:jy;body.scale.set(1/Math.sqrt(s),s,1/Math.sqrt(s)); // conserva volumen
 if(ficha){body.position.set(0,.40,0);body.rotation.set(0,0,0)}else{body.position.set(S.bx.x,.40+(s-1)*.18,0);body.rotation.set(S.tx.x*D,S.ty.x*D,S.tz.x*D)}
@@ -248,7 +252,7 @@ draw();if(raw<.2){acu+=raw;if(++cnt===45){if(acu/45>.027&&dpr>.9){dpr=Math.max(.
 function ir(){if(!corre&&vis&&!window.PRUEBA){corre=true;ult=performance.now();requestAnimationFrame(bucle)}}
 medir();new ResizeObserver(()=>{const w=caja.clientWidth,h=caja.clientHeight;if(w&&(w!==W||h!==H)){medir();draw()}}).observe(caja);
 // Gancho de pruebas: los scripts ponen window.PRUEBA antes de cargar y el bucle en vivo NO arranca (si corre a la par, el video sale acelerado)
-if(window.PRUEBA){window.P3D={avanzar:s=>{for(let i=0,n=Math.round(s*240);i<n;i++)step(1/240)},dibujar:draw,girar:(y,p)=>{yaw=y*D;pit=p??.045},saltar,S,
+if(window.PRUEBA){window.P3D={avanzar:s=>{for(let i=0,n=Math.round(s*240);i<n;i++)step(1/240)},dibujar:draw,voz:v=>{voz=v},girar:(y,p)=>{yaw=y*D;pit=p??.045},saltar,S,
 ficha:f=>{ficha=f===true?{}:f},                                                       // true = T-pose; {ra,fw,tw,el,wr,cu,th} = pose fija del brazo
 punta:(p=[.55,0,0])=>{pose();return BR.bs[4].localToWorld(V(...p)).toArray()},            // posición en el mundo de un punto de la mano derecha
 encuadre:ENC};return}
