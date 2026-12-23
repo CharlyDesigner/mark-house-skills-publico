@@ -42,3 +42,37 @@ function ponerPantalon(geo, material, yA, yB) {
   const m = new T.SkinnedMesh(geo, material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; root.add(m);
   scene.updateMatrixWorld(true); m.bind(new T.Skeleton([cadera, ...abajo])); return { m, abajo }; // si los pies se mueven, copia su posición a `abajo` en pose()
 }
+
+// Cola, aleta, listón o cuerda que se recalcula en cada cuadro. N tramos a lo largo, M alrededor.
+// seccion(s, v) => [lado, arriba, normalLado, normalArriba], con s = 0..1 a lo largo y v = 0..1 alrededor.
+// Úsala: const c = cadena(48, 20, seccion); malla con c.g y frustumCulled = false; en pose(): c.pon((s, o) => mueve(s, curva.getPoint(s, o)), new T.Vector3(1, 0, 0))
+function cadena(N, M, seccion) {
+  const g = new T.BufferGeometry(), n = (N + 1) * (M + 1), P = new Float32Array(n * 3), Q = new Float32Array(n * 3), A = new Float32Array(n), I = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) A[i * (M + 1) + j] = i / N;
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+  g.setIndex(I); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3));
+  g.setAttribute('aU', new T.BufferAttribute(A, 1)); // para pintar a lo largo: mat(…, {vhead:'attribute float aU;varying float vU;', vert:'vU=aU;', head:'varying float vU;'})
+  const p = new T.Vector3(), q = new T.Vector3(), t = new T.Vector3(), l = new T.Vector3(), u = new T.Vector3();
+  return { g, pon(curva, lado) {
+    for (let i = 0; i <= N; i++) { const s = i / N; curva(s, p); curva(Math.min(1, s + .01), q); curva(Math.max(0, s - .01), t);
+      t.subVectors(q, t).normalize(); l.copy(lado).addScaledVector(t, -lado.dot(t)).normalize(); u.crossVectors(t, l);
+      for (let j = 0; j <= M; j++) { const c = seccion(s, j / M), k = (i * (M + 1) + j) * 3;
+        P[k] = p.x + l.x * c[0] + u.x * c[1]; P[k + 1] = p.y + l.y * c[0] + u.y * c[1]; P[k + 2] = p.z + l.z * c[0] + u.z * c[1];
+        Q[k] = l.x * c[2] + u.x * c[3]; Q[k + 1] = l.y * c[2] + u.y * c[3]; Q[k + 2] = l.z * c[2] + u.z * c[3]; } }
+    g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; } }; }
+const curva = (P) => new T.CatmullRomCurve3(P.map((p) => new T.Vector3(...p)), false, 'centripetal');
+
+// Correa que rodea un cuerpo y se le pega. f = SDF del cuerpo; linea(x, z) => altura y del plano (p. ej. 1.1 - .7 * x). Devuelve geometría: usa material con side: 2.
+function correa(f, linea, ancho = .03, grosor = .012, N = 140) {
+  const M = 10, P = [], e = .004, pos = [], id = [];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); let lo = .03, hi = 2;
+    for (let k = 0; k < 28; k++) { const m = (lo + hi) / 2, x = c * m, z = s * m; if (f(x, linea(x, z), z) < .004) lo = m; else hi = m; }
+    P.push(new T.Vector3(c * lo, linea(c * lo, s * lo), s * lo)); }
+  for (let k = 0; k < 3; k++) { const Q = P.map((p, i) => p.clone().multiplyScalar(2).add(P[(i + 1) % N]).add(P[(i + N - 1) % N]).multiplyScalar(.25)); Q.forEach((p, i) => P[i].copy(p)); }
+  P.forEach((p, i) => { const t = P[(i + 1) % N].clone().sub(P[(i + N - 1) % N]).normalize(), f0 = f(p.x, p.y, p.z);
+    const n = new T.Vector3(f(p.x + e, p.y, p.z) - f0, f(p.x, p.y + e, p.z) - f0, f(p.x, p.y, p.z + e) - f0); n.addScaledVector(t, -n.dot(t)).normalize();
+    const w = new T.Vector3().crossVectors(t, n), r = (v) => Math.sign(v) * Math.abs(v) ** .45; // sección de rectángulo redondeado
+    for (let j = 0; j < M; j++) { const u = j / M * Math.PI * 2; const g = p.clone().addScaledVector(w, r(Math.cos(u)) * ancho).addScaledVector(n, r(Math.sin(u)) * grosor + grosor * .65); pos.push(g.x, g.y, g.z); } });
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = ((i + 1) % N) * M + j, d = ((i + 1) % N) * M + (j + 1) % M; id.push(a, b, c, b, d, c); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(id); g.computeVertexNormals(); return g;
+}

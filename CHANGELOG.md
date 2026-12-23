@@ -2,6 +2,10 @@
 
 Formato: [versión] — fecha. Versionado semántico (parche: corrección · menor: skill nueva o mejora · mayor: cambio que rompe el uso).
 
+## [1.21.0] — 2026-12-22
+Lecciones de modelar dos animales con cola, orejas y branquias, y de presentarlos juntos en un video:
+- **personajes-3d-codigo** — `juntar.py` (varias páginas de la plantilla en una sola escena lista para dirigir, revisar y grabar); `formas.js` suma `cadena` y `curva` (colas, aletas y listones que se mueven) y `correa` (tira pegada al cuerpo); `ik.mjs` ahora orienta la palma; la plantilla acepta código en el vértice. Todo probado. `recetas.md` con la sección de animales, la receta de presentación y 4 trampas más.
+
 ## [1.19.0] — 2026-12-22
 Lecciones de modelar a una persona en estilo muñeco y de producir dos videos con personajes que hablan:
 - **personajes-3d-codigo** — `formas.js` (rebanadas desde medidas, mechones sin anillos, contornos y pantalón con esqueleto) y `voz.py` (mezcla con la voz al frente, movimiento de boca y subtítulos palabra por palabra), probados. `video.mjs` acepta `--voz`, `--audio` y `--subs`; la plantilla ya sabe hablar. Guía `personas-y-voz.md`: avatares de personas, ropa, voz, medidas de mezcla y piezas en colaboración. 4 trampas más.

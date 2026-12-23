@@ -83,7 +83,7 @@ Ambos llevan una bitácora de decisiones y costos. Cada skill funciona sola con 
 | `pixel-art-animado` | Pixel art por código para video vertical: lienzo 270×480 escalado ×4, dithering, íconos como texto, personaje con expresiones, diálogos RPG sincronizados a la voz, menús, transición de bloques y subtítulos pixel (plantilla probada) |
 | `studio-mark-ia` | Voz, música, imagen y video con Studio Mark IA por MCP: flujo, voces de catálogo con estilo, Suno, costos medidos, límites y descargas |
 | `produccion-3d` | Pipeline de Blender por código, con scripts de render, turntable, inspección y exportación |
-| `personajes-3d-codigo` | Mascotas y personajes 3D con puro código en Three.js: de la lámina al modelo, manos con dedos, gestos, comparación contra la referencia, página interactiva y MP4 (plantilla y 4 scripts probados) |
+| `personajes-3d-codigo` | Mascotas y personajes 3D con puro código en Three.js: de la lámina al modelo, manos con dedos, gestos, comparación contra la referencia, página interactiva y MP4; animales con cola y orejas que se mueven solas, y varios personajes en una escena (plantilla y 7 scripts probados) |
 | `animacion-con-codigo` | Remotion, GSAP, Lottie, Manim y los 12 principios de la animación |
 | `escenas-3d-web` | Three.js / R3F con presupuesto móvil, más script de captura y FPS |
 | `postproduccion` | Montaje, color, sonido, subtítulos y exportes por plataforma (33 recetas de ffmpeg) |

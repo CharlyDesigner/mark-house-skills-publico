@@ -32,10 +32,13 @@ node $S/cuadros.mjs personaje.html fotos --tiempos 0.5,0.9,1.9,3,5.9   # momento
 node $S/ik.mjs '[[0.95,1.95,0.45]]'                                    # ángulos para llevar la mano a un punto
 node $S/video.mjs personaje.html saludo.mp4 --seg 8                    # 1080x1920 a 30 fps
 python3 $S/voz.py guion.json voz                                       # voces → mezcla, boca y subtítulos
+python3 $S/juntar.py escena.html a.html b.html c.html --nombres Ana,Beto,Caro   # varias páginas → una escena
 ```
 
 - `comparar.py` da la coincidencia de silueta y, por altura, cuánto sobra o falta de cada lado. Marca con `<--` lo que pasa de 2 %. Mira también la imagen: el número no ve la cara. Si toma la sombra del piso como parte del cuerpo, sube `--tol`.
-- `video.mjs` sin GPU tarda 0.4–2.5 s por cuadro a 1080x1920: lánzalo en segundo plano y antes revisa 6–10 cuadros sueltos. Mientras graba **no renderices nada más**: compartir el procesador lo hizo 5 veces más lento.
+- `ik.mjs` acepta `"palma":[x,y,z]`: además de llegar al punto, orienta la palma (mano en el oído, en la cadera, sosteniendo algo).
+- `juntar.py` entrega una página que se revisa y graba con los mismos comandos; los gestos y la cámara se cambian en su sección DIRECTOR.
+- `video.mjs` sin GPU tarda 0.4–2.5 s por cuadro a 1080x1920: lánzalo en segundo plano y antes revisa 6–10 cuadros sueltos. Mientras graba **no renderices nada más**: compartir el procesador lo hizo 5 veces más lento. Con 2 núcleos sí conviene partir el video en dos mitades, cada una en su proceso.
 
 ## Reglas que hacen que se vea bien
 
@@ -49,6 +52,8 @@ python3 $S/voz.py guion.json voz                                       # voces �
 | Movimiento | Todo pasa por resortes. Anticipación antes de subir la mano, muñeca retrasada respecto al codo, cuerpo que se ladea al lado contrario |
 | Caída y salto | Se estira en el aire, se aplasta al caer y conserva volumen |
 | Gesto propio | Ventana `g = ss(a,b,cy)*(1-ss(c,d,cy))` y mezcla cada ángulo con `mix`; los ángulos salen de `ik.mjs`, no al tanteo |
+
+**Animal con cola, orejas, aletas o accesorios colgantes**: `cadena`, `curva` y `correa` de `formas.js`, y la sección «Animales» de [recetas.md](recetas.md).
 
 **Persona, cabello, ropa, voz o subtítulos**: lee antes [personas-y-voz.md](personas-y-voz.md) (`formas.js`, `voz.py`).
 
